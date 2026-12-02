@@ -1,0 +1,9 @@
+{
+  "name": "astrolift-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AstroLift pre-launch website (plain HTML, no dependencies)",
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && cp index.html privacy.html dist/"
+  }
+}
