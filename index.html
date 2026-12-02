@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstroLift: where student build teams meet their sponsors</title>
+<meta name="description" content="AstroLift connects student aerospace teams (DBF, SAE Aero Design, rocketry, CubeSat) with the companies that want to sponsor them. Free for teams. Launching January 2027.">
+<meta property="og:title" content="AstroLift">
+<meta property="og:description" content="Where student build teams meet their sponsors. Free for teams. Launching January 2027.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 0 148 100'%3E%3Cg fill='%230F6E56'%3E%3Cpath d='M15 63C0 62 -13 50 -10 35C-3 13 52 2 119 33C48 10 4 21 2.5 39C2 49 6 57 15 63Z'/%3E%3Cpath d='M15 63C0 62 -13 50 -10 35C-3 13 52 2 119 33C48 10 4 21 2.5 39C2 49 6 57 15 63Z' transform='rotate(180 50 50)'/%3E%3Cpath d='M50 24.5L53.5 46.5L84 50L53.5 53.5L50 75.5L46.5 53.5L16 50L46.5 46.5Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  /* ===== EDIT THESE TWO LINKS ===== */
+  window.ASTROLIFT = {
+    waitlistUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfPdGLD9jiYLGzWCD7IvP_3JWhrtfipBIdIMoFrSDOHSYvMsQ/viewform?usp=header",
+    contactEmail: "astroliftpromotions@gmail.com"
+  };
+  /* Apply the saved theme before the page paints */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("astrolift-theme"); } catch (e) {}
+    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+  :root {
+    --bg: #F6F7F5; --surface: #FFFFFF; --surface-2: #EEF2EF; --border: #E3E7E4;
+    --text: #14201C; --text-2: #45514D; --text-3: #5B6763;
+    --teal: #0F6E56; --teal-dark: #085041; --teal-soft: #E1F5EE; --mint: #9FE1CB;
+    --purple: #534AB7; --purple-deep: #26215C; --purple-soft: #EEEDFE;
+    --on-accent: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D1412; --surface: #151F1C; --surface-2: #1E2A26; --border: #26332F;
+      --text: #E8EEEB; --text-2: #B5C1BC; --text-3: #98A6A0;
+      --teal: #5DCAA5; --teal-dark: #9FE1CB; --teal-soft: #123A2F; --mint: #9FE1CB;
+      --purple: #AFA9EC; --purple-deep: #1C1846; --purple-soft: #272457;
+      --on-accent: #0D1412;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0D1412; --surface: #151F1C; --surface-2: #1E2A26; --border: #26332F;
+    --text: #E8EEEB; --text-2: #B5C1BC; --text-3: #98A6A0;
+    --teal: #5DCAA5; --teal-dark: #9FE1CB; --teal-soft: #123A2F; --mint: #9FE1CB;
+    --purple: #AFA9EC; --purple-deep: #1C1846; --purple-soft: #272457;
+    --on-accent: #0D1412;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--teal); }
+  a:hover { color: var(--teal-dark); }
+  h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; letter-spacing: -0.03em; line-height: 1.08; margin: 0; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: filter .15s, background .15s; font-family: inherit; }
+  .btn:hover { filter: brightness(0.95); }
+  .btn-primary { background: var(--teal); color: var(--on-accent); }
+  .btn-primary:hover { color: var(--on-accent); }
+  .btn-outline { border-color: var(--teal); color: var(--teal); background: transparent; }
+  .btn-purple { background: var(--purple); color: var(--on-accent); }
+  .btn-purple:hover { color: var(--on-accent); }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin: 0 0 14px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 21px; }
+  .brand svg { width: 44px; height: 30px; }
+  .brand svg g { fill: var(--teal); }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a { color: var(--text-3); text-decoration: none; font-size: 14px; font-weight: 500; padding: 10px 12px; border-radius: 8px; }
+  .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .theme-sun { display: none; }
+  :root[data-theme="dark"] .theme-sun { display: block; }
+  :root[data-theme="dark"] .theme-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-moon { display: none; }
+  }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+  @media (max-width: 420px) { .nav-actions .btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; } .brand { font-size: 19px; } }
+
+  /* Hero */
+  .hero { padding-top: 88px; padding-bottom: 72px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .hero h1 { font-size: clamp(40px, 6vw, 68px); }
+  .hero h1 span { color: var(--teal); }
+  .lead { font-size: 19px; color: var(--text-2); margin: 22px 0 28px; max-width: 560px; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .panel p { margin: 0 0 20px; color: var(--text-2); font-size: 16px; max-width: 520px; }
+  .panel[hidden] { display: none; }
+  .launch-note { margin-top: 18px; font-size: 14px; color: var(--text-3); }
+
+  .card-mock { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px; box-shadow: 0 20px 50px rgba(20,32,28,.08); }
+  .mock-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .mock-badge { width: 52px; height: 52px; border-radius: 14px; background: var(--teal-soft); display: flex; align-items: center; justify-content: center; color: var(--teal); }
+  .mock-badge svg { width: 28px; height: 28px; }
+  .mock-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 20px; }
+  .mock-sub { font-size: 13px; color: var(--text-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+  .need { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .need b { font-weight: 600; }
+  .bar { height: 8px; border-radius: 99px; background: var(--surface-2); margin: 16px 0 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0%; background: var(--teal); border-radius: 99px; }
+  .mock-foot { font-size: 12px; color: var(--text-3); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 48px; gap: 40px; } }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  .section-head { max-width: 720px; margin-bottom: 40px; }
+  .section-head h2 { font-size: clamp(30px, 4vw, 42px); }
+  .section-head p { color: var(--text-2); font-size: 17px; margin: 14px 0 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+  .step-num { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; color: var(--teal); background: var(--teal-soft); width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+  .step h3 { font-size: 21px; margin-bottom: 8px; }
+  .step p { margin: 0; color: var(--text-2); font-size: 15px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+  .comps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .comp { border: 1px solid var(--border); border-radius: 16px; padding: 22px; background: var(--surface); }
+  .comp svg { width: 32px; height: 32px; color: var(--teal); margin-bottom: 12px; }
+  .comp h3 { font-size: 18px; margin-bottom: 4px; }
+  .comp p { margin: 0; color: var(--text-3); font-size: 14px; }
+  @media (max-width: 860px) { .comps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .comps { grid-template-columns: 1fr; } }
+
+  .sponsor-band { background: var(--purple-deep); color: #FFFFFF; border-radius: 28px; padding: 56px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .sponsor-band .eyebrow { color: #CECBF6; }
+  .sponsor-band h2 { font-size: clamp(30px, 4vw, 42px); color: #FFFFFF; }
+  .sponsor-band p { color: #DCDAF8; font-size: 17px; margin: 16px 0 26px; }
+  .sponsor-band ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .sponsor-band li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: #F1F0FD; }
+  .sponsor-band li svg { flex: none; width: 22px; height: 22px; color: #9FE1CB; margin-top: 2px; }
+  .btn-light { background: #9FE1CB; color: #14201C; }
+  .btn-light:hover { color: #14201C; }
+  @media (max-width: 860px) { .sponsor-band { grid-template-columns: 1fr; padding: 36px 24px; } }
+
+  .founder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+  .founder blockquote { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; letter-spacing: -0.02em; }
+  .founder cite { display: block; margin-top: 18px; font-style: normal; font-size: 15px; color: var(--text-3); font-family: Inter, sans-serif; letter-spacing: 0; }
+  @media (max-width: 860px) { .founder { grid-template-columns: 1fr; gap: 16px; } }
+
+  .faq { display: flex; flex-direction: column; gap: 12px; max-width: 820px; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 22px; }
+  summary { cursor: pointer; list-style: none; font-weight: 600; font-size: 17px; padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--teal); font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 0 0 20px; color: var(--text-2); font-size: 15px; }
+
+  .cta { background: var(--teal); color: #FFFFFF; border-radius: 28px; padding: 64px 32px; text-align: center; }
+  :root[data-theme="dark"] .cta { background: #0F6E56; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cta { background: #0F6E56; } }
+  .cta h2 { font-size: clamp(30px, 4vw, 44px); color: #FFFFFF; }
+  .cta p { color: #E1F5EE; font-size: 18px; margin: 16px auto 28px; max-width: 540px; }
+  .cta .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-white { background: #FFFFFF; color: #0F6E56; }
+  .btn-white:hover { color: #085041; }
+  .btn-ghost { border-color: #FFFFFF; color: #FFFFFF; }
+  .btn-ghost:hover { color: #FFFFFF; background: rgba(255,255,255,.1); }
+
+  footer { padding: 40px 0 48px; color: var(--text-3); font-size: 14px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 28px; }
+  .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot a { color: var(--text-2); text-decoration: none; }
+  .foot a:hover { color: var(--teal); }
+
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="AstroLift home">
+      <svg viewBox="-24 0 148 100" aria-hidden="true"><g><path d="M15 63C0 62 -13 50 -10 35C-3 13 52 2 119 33C48 10 4 21 2.5 39C2 49 6 57 15 63Z"/><path d="M15 63C0 62 -13 50 -10 35C-3 13 52 2 119 33C48 10 4 21 2.5 39C2 49 6 57 15 63Z" transform="rotate(180 50 50)"/><path d="M59.5 40.5L54 50L59.5 59.5L50 54L40.5 59.5L46 50L40.5 40.5L50 46Z" opacity=".65"/><path d="M50 24.5L53.5 46.5L84 50L53.5 53.5L50 75.5L46.5 53.5L16 50L46.5 46.5Z"/></g></svg>
+      AstroLift
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#teams">For teams</a>
+      <a href="#sponsors">For sponsors</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" type="button" id="themeToggle" aria-label="Switch to dark mode">
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn btn-primary js-waitlist" href="#join">Join the waitlist</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Launching January 2027</p>
+      <h1>Where student build teams meet <span>their sponsors.</span></h1>
+      <p class="lead">AstroLift gives every student aerospace team one free page with its results, its competitions and exactly what it needs this season, so the companies that want to back you can find you.</p>
+
+      <div class="tabs" role="tablist" aria-label="I am a">
+        <button class="tab" role="tab" id="tab-team" aria-controls="panel-team" aria-selected="true" type="button">Team</button>
+        <button class="tab" role="tab" id="tab-sponsor" aria-controls="panel-sponsor" aria-selected="false" type="button" tabindex="-1">Sponsor</button>
+        <button class="tab" role="tab" id="tab-student" aria-controls="panel-student" aria-selected="false" type="button" tabindex="-1">Student</button>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-team" aria-labelledby="tab-team">
+        <p>Stop cold-emailing a spreadsheet of companies. List what your team needs, from carbon fiber to travel money, and let sponsors come to you. Free for teams.</p>
+        <a class="btn btn-primary js-waitlist" href="#join">Get my team on the list</a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-sponsor" aria-labelledby="tab-sponsor" hidden>
+        <p>Back verified student teams building aircraft, rockets and satellites, and meet the engineers you'll be hiring in two years. Every gift goes through the school.</p>
+        <a class="btn btn-purple js-waitlist" href="#join">Talk to us about sponsoring</a>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-student" aria-labelledby="tab-student" hidden>
+        <p>Not on a team yet? Find a build team at your school and get noticed by the companies that sponsor them.</p>
+        <a class="btn btn-primary js-waitlist" href="#join">Join as a student</a>
+      </div>
+      <p class="launch-note">Free for teams. Your gifts always go through your school, never through us.</p>
+    </div>
+
+    <div class="card-mock" aria-label="Example of a team page">
+      <div class="mock-top">
+        <div class="mock-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 2l3 10-3 10-3-10z"/><path d="M5 12l-2 4M19 12l2 4"/></svg></div>
+        <div><div class="mock-title">Your team name</div><div class="mock-sub">Your university · Design/Build/Fly</div></div>
+      </div>
+      <div class="chips"><span class="chip">Competition results</span><span class="chip">Build photos</span><span class="chip">Team roster</span></div>
+      <div class="need"><span>Carbon fiber &amp; composites</span><b>Your amount</b></div>
+      <div class="need"><span>Motors &amp; batteries</span><b>Your amount</b></div>
+      <div class="need"><span>Travel to competition</span><b>Your amount</b></div>
+      <div class="bar"><i></i></div>
+      <div class="mock-foot">Season funding goal · sponsors pledge right on your page</div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps from build season to funded.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Make your page</h3><p>Free for every team. Add your competitions, your results and photos of the build.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>List what you need</h3><p>Exact items and exact amounts. Sponsors back clear asks, not "any support helps."</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Sponsors pledge</h3><p>Companies find your page and pledge. Every gift goes through your school.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="teams" style="padding-top: 0">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">For teams</p>
+        <h2>Built for teams that build things that fly.</h2>
+        <p>AstroLift starts with the competitions aerospace students already live in.</p>
+      </div>
+      <div class="comps">
+        <div class="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M12 3l2.5 9L12 21l-2.5-9z"/><path d="M4 12l-1.5 3M20 12l1.5 3"/></svg><h3>Design/Build/Fly</h3><p>AIAA's student aircraft competition</p></div>
+        <div class="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h18M8 13l-2 6M16 13l2 6M12 5v8M9 8h6"/></svg><h3>SAE Aero Design</h3><p>Regular, Advanced and Micro classes</p></div>
+        <div class="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c3 3 4.2 7 3.2 12H8.8C7.8 9 9 5 12 2z"/><path d="M8.8 14L6 17v3l3.2-2M15.2 14l2.8 3v3l-3.2-2"/><circle cx="12" cy="8.5" r="1.4"/></svg><h3>Rocketry</h3><p>IREC, Spaceport America Cup and more</p></div>
+        <div class="comp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M8 12H2M22 12h-6M12 8V5M12 19v-3"/><path d="M2 9v6M22 9v6"/></svg><h3>CubeSat</h3><p>Student-built small satellites</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sponsors" style="padding-top: 0">
+    <div class="wrap">
+      <div class="sponsor-band">
+        <div>
+          <p class="eyebrow">For sponsors</p>
+          <h2>Your next hires are building rockets right now.</h2>
+          <p>Sponsor a student aerospace team and put your name on their work, then meet the engineers before they graduate.</p>
+          <a class="btn btn-light js-waitlist" href="#join">Talk to us about sponsoring</a>
+        </div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Browse teams by competition, school and what they need</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Every gift goes through the school</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>See exactly what your support pays for</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Meet students who choose to share their profiles</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap founder">
+      <p class="eyebrow">Why we're building this</p>
+      <blockquote>
+        "Student teams build incredible aircraft and rockets, then spend half the season chasing sponsors. AstroLift is the place where those teams and the companies that want to back them finally find each other."
+        <cite>Roman Guagnozzi, founder · Aerospace student at Embry-Riddle</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top: 0">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">FAQ</p><h2>Questions, answered.</h2></div>
+      <div class="faq">
+        <details><summary>Is AstroLift free for teams?</summary><p>Yes. Team pages are free.</p></details>
+        <details><summary>Where does sponsor money go?</summary><p>Straight to your school. Pledges are made through the school's own giving process, so AstroLift never holds your team's money.</p></details>
+        <details><summary>When does AstroLift launch?</summary><p>January 2027. Join the waitlist and we'll reach out before launch. We're also featuring a small group of founding teams before then.</p></details>
+        <details><summary>Which teams can join?</summary><p>Student aerospace teams: Design/Build/Fly, SAE Aero Design, rocketry and CubeSat to start. If your team builds something that flies, get in touch.</p></details>
+        <details><summary>I'm a company. How do I sponsor a team?</summary><p>Join the waitlist as a sponsor, or email us, and we'll show you the teams looking for support this season.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" style="padding-top: 0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Get on the list before launch.</h2>
+        <p>Teams, sponsors and students: join the waitlist and we'll reach out before AstroLift opens in January 2027. It takes two minutes.</p>
+        <div class="row">
+          <a class="btn btn-white js-waitlist" href="#join" target="_blank" rel="noopener">Join the waitlist</a>
+          <a class="btn btn-ghost" href="https://www.instagram.com/astroliftpromo/" target="_blank" rel="noopener">Follow @astroliftpromo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 AstroLift</span>
+    <nav aria-label="Footer">
+      <a href="https://www.instagram.com/astroliftpromo/" target="_blank" rel="noopener">Instagram</a>
+      <a class="js-email" href="#">Contact</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var cfg = window.ASTROLIFT || {};
+  // Point every waitlist button at the form
+  document.querySelectorAll(".js-waitlist").forEach(function (a) {
+    if (cfg.waitlistUrl) { a.href = cfg.waitlistUrl; a.target = "_blank"; a.rel = "noopener"; }
+  });
+  document.querySelectorAll(".js-email").forEach(function (a) {
+    if (cfg.contactEmail) { a.href = "mailto:" + cfg.contactEmail; }
+  });
+
+  // Theme toggle
+  var root = document.documentElement, btn = document.getElementById("themeToggle");
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function label() { btn.setAttribute("aria-label", isDark() ? "Switch to light mode" : "Switch to dark mode"); }
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("astrolift-theme", next); } catch (e) {}
+    label();
+  });
+  label();
+
+  // Team / Sponsor / Student tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      var n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); e.preventDefault();
+    });
+  });
+})();
+</script>
+</body>
+</html>

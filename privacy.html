@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · AstroLift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script>
+  window.ASTROLIFT = { contactEmail: "astroliftpromotions@gmail.com" };
+  (function () { var t = null; try { t = localStorage.getItem("astrolift-theme"); } catch (e) {} if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); })();
+</script>
+<style>
+  :root { --bg: #F6F7F5; --text: #14201C; --text-2: #45514D; --teal: #0F6E56; --border: #E3E7E4; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0D1412; --text: #E8EEEB; --text-2: #B5C1BC; --teal: #5DCAA5; --border: #26332F; } }
+  :root[data-theme="dark"] { --bg: #0D1412; --text: #E8EEEB; --text-2: #B5C1BC; --teal: #5DCAA5; --border: #26332F; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 24px 80px; }
+  a { color: var(--teal); }
+  h1, h2 { font-family: "Space Grotesk", Inter, sans-serif; letter-spacing: -0.02em; line-height: 1.15; }
+  h1 { font-size: 40px; margin: 24px 0 8px; }
+  h2 { font-size: 22px; margin: 36px 0 8px; }
+  p, li { color: var(--text-2); }
+  .back { font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Back to AstroLift</a>
+  <h1>Privacy</h1>
+  <p>Last updated December 2026.</p>
+
+  <h2>What this website collects</h2>
+  <p>This website doesn't use accounts, ads or tracking cookies. It remembers whether you picked light or dark mode, and that choice stays in your own browser.</p>
+
+  <h2>The waitlist</h2>
+  <p>When you join the waitlist, you fill in a Google Form. We use what you share there (like your name, email, school or company) only to contact you about AstroLift's launch. We don't sell or share it.</p>
+
+  <h2>Removing your information</h2>
+  <p>Email us and we'll delete your waitlist entry: <a class="js-email" href="#">contact us</a>.</p>
+
+  <h2>Changes</h2>
+  <p>When AstroLift launches with team pages and sign-ups, we'll update this page to explain what the platform stores and why.</p>
+</main>
+<script>
+  document.querySelectorAll(".js-email").forEach(function (a) { var e = (window.ASTROLIFT || {}).contactEmail; if (e) { a.href = "mailto:" + e; a.textContent = e; } });
+</script>
+</body>
+</html>
