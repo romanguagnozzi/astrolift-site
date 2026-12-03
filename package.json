@@ -4,6 +4,6 @@
   "private": true,
   "description": "AstroLift pre-launch website (plain HTML, no dependencies)",
   "scripts": {
-    "build": "rm -rf dist && mkdir -p dist && cp index.html privacy.html dist/"
+    "build": "rm -rf dist && mkdir -p dist && cp index.html privacy.html dist/ && cp -r media dist/"
   }
 }
