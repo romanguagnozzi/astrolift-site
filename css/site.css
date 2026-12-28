@@ -406,7 +406,7 @@ h3 { font: 500 1.375rem/1.25 var(--display); letter-spacing: -0.02em; }
 .cell { flex: none; }
 .flaps { --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 34' preserveAspectRatio='none'%3E%3Cpath d='M2.6 0h14.8a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2H2.6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z' fill='%23222526'/%3E%3Cpath d='M2.6 0h14.8a2 2 0 0 1 2 2v15H.6V2a2 2 0 0 1 2-2z' fill='%232E3236'/%3E%3C/svg%3E"); position: relative; display: block; width: calc(var(--n) * var(--tw)); height: var(--th); padding-left: calc(var(--tw) * 0.11); overflow: hidden; background: var(--tile) 0 0 / var(--tw) var(--th) repeat-x; font: 500 var(--fs)/var(--th) var(--mono); letter-spacing: calc(var(--tw) - var(--fs) * 0.6); text-transform: uppercase; white-space: pre; }
 /* the hinge, across every letter */
-.flaps::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: var(--ink); }
+.flaps::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: var(--ink); pointer-events: none; }
 .cell--school, .cell--needs, .cell--status { color: var(--mist); }
 .row.is-open .cell--status { color: var(--coral); }
 .row__link { color: inherit; text-decoration: none; }
