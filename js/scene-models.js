@@ -18,14 +18,14 @@
 
   /* Pens: half width (px), brightness, glow, how much shows through solid parts */
   var PENS = {
-    outline: [0.80, 1.00, 1.00, 0.05],
-    edge:    [0.62, 0.80, 0.55, 0.07],
-    detail:  [0.52, 0.52, 0.18, 0.05],
+    outline: [0.80, 1.00, 0.00, 0.05],
+    edge:    [0.62, 0.84, 0.00, 0.07],
+    detail:  [0.52, 0.58, 0.00, 0.05],
     faint:   [0.48, 0.30, 0.00, 0.04],
     ghost:   [0.48, 0.34, 0.00, 0.26],
     ground:  [0.48, 0.30, 0.00, 0.00],
-    flow:    [0.60, 0.90, 0.80, 0.00],
-    smoke:   [0.66, 0.90, 0.60, 0.00]
+    flow:    [0.60, 0.90, 0.10, 0.00],
+    smoke:   [0.66, 0.90, 0.00, 0.00]
   };
 
   /* ------------------------------------------------------------------ */
@@ -86,6 +86,7 @@
     this.surfaces = [];          // solids: they hide lines behind them
     this.lines = [];             // drawn lines
     this.gain = { value: 1 };    // brightness of the whole part, can animate
+    this.painted = false;        // true: solids added from now on are covered in yellow
     if (parent) (parent.node || parent).add(this.node);
     if (options.list) options.list.push(this);
   }
@@ -119,7 +120,7 @@
       var k = (j + 1) % c, a = i * c + j, b = i * c + k, d = (i + 1) * c + j, e = (i + 1) * c + k;
       idx.push(a, b, d, b, e, d);
     }
-    this.surfaces.push({ pos: pos, nor: nor, idx: new Uint32Array(idx), smooth: options.smooth !== false, pen: PENS[options.pen || 'outline'], most: options.most || 900 });
+    this.surfaces.push({ pos: pos, nor: nor, idx: new Uint32Array(idx), smooth: options.smooth !== false, pen: PENS[options.pen || 'outline'], most: options.most || 900, painted: this.painted });
     if (options.caps) {
       this.polygon(rows[0]);
       this.polygon(rows[r - 1]);
@@ -129,12 +130,14 @@
 
   /* Flat solid polygon */
   Part.prototype.polygon = function (points) {
-    var pos = new Float32Array(points.length * 3), idx = [];
+    var pos = new Float32Array(points.length * 3), nor = new Float32Array(points.length * 3), idx = [];
+    var n = unit(cross(sub(points[1], points[0]), sub(points[points.length - 1], points[0])));
     points.forEach(function (p, i) {
       pos.set(p, i * 3);
+      nor.set(n, i * 3);
       if (i > 1) idx.push(0, i - 1, i);
     });
-    this.surfaces.push({ pos: pos, nor: null, idx: new Uint32Array(idx), smooth: false });
+    this.surfaces.push({ pos: pos, nor: nor, idx: new Uint32Array(idx), smooth: false, painted: this.painted });
     return this;
   };
 
@@ -216,7 +219,8 @@
     options: upright (fin), ribs gap, spars [..], cut [s0, s1, x] for a moving surface
   */
   function foil(part, keys, options) {
-    var f = curveLinear(keys), N = 11, upright = options.upright;
+    var f = curveLinear(keys), N = 11, upright = options.upright, before = part.painted;
+    part.painted = true;         // wings and tails wear the covering film
     function point(s, xc, top) {
       var k = f(s), y = section(xc, k[5], k[6])[top ? 0 : 1] * k[4], a = rad(k[7] || 0);
       var dx = -xc * k[4], dy = y;
@@ -257,6 +261,7 @@
     var tip = profile(s1, 1);
     part.polygon(tip);
     part.line(tip, 'edge', { close: true });
+    part.painted = before;
     return { point: point, profile: profile, at: f };
   }
 
@@ -272,6 +277,7 @@
   /* Hinged flap, aileron, elevator or rudder cut from a foil */
   function hinge(model, parent, wing, s0, s1, xc) {
     var part = new Part(parent, { list: model.parts });
+    part.painted = true;
     var a0 = wing.point(s0, xc, true), a1 = wing.point(s1, xc, true), b0 = wing.point(s0, xc, false), b1 = wing.point(s1, xc, false);
     var o = mix3(a0, b0, 0.5), end = mix3(a1, b1, 0.5), gap = 0.03;
     var t0 = wing.point(s0 + gap, 1, true), t1 = wing.point(s1 - gap, 1, true);
@@ -524,6 +530,7 @@
       ailerons.push(hinge(model, body, wing, 5.2, 8.05, 0.76));
       /* Slotted flap hung below the trailing edge */
       var flap = new Part(body, { list: model.parts });
+      flap.painted = true;
       var z0 = 1.0 * side, z1 = 5.0 * side, f = [[0, 0.05], [-0.18, 0.075], [-0.62, 0.0], [-0.18, -0.05]];
       f.forEach(function (p, i) {
         var q = f[(i + 1) % 4];
@@ -535,6 +542,7 @@
       flaps.push(flap);
       /* End plate */
       var tip = new Part(body, { list: model.parts });
+      tip.painted = true;
       var plate = [[1.62, 1.18], [1.05, 1.98], [-0.05, 2.12], [-0.42, 1.45], [-0.3, 1.02], [1.2, 1.0]].map(function (p) { return [p[0], p[1], 8.62 * side]; });
       tip.polygon(plate).line(plate, 'edge', { close: true });
       /* Struts */
@@ -651,7 +659,10 @@
       return Math.max(0.004, Math.sqrt(q * q - x * x) + R - q);
     }
     function ringAt(y, r) { return circle([0, y, 0], r === undefined ? radiusAt(y) : r, 36, 'y'); }
-    body.surface(steps(1.15, shoulder, 0.4).map(function (y) { return ringAt(y); }).concat(steps(shoulder + 0.12, top, 0.13).map(function (y) { return ringAt(y); })), { wrap: true, caps: true });
+    body.surface(steps(1.15, shoulder, 0.4).map(function (y) { return ringAt(y); }), { wrap: true, caps: true });
+    body.painted = true;         // nose cone
+    body.surface(steps(shoulder, top, 0.13).map(function (y) { return ringAt(y); }), { wrap: true });
+    body.painted = false;
     [1.15, 3.45, 6.2, 8.55, shoulder].forEach(function (y) { body.line(ringAt(y, R * 1.004), 'edge', { close: true }); });
     [3.62, 6.05, 8.4, 12.35].forEach(function (y) { body.line(ringAt(y, radiusAt(y) * 1.004), 'detail', { close: true }); });
     [4.4, 5.3, 7.1, 9.3, 11.4].forEach(function (y) { body.line(ringAt(y, radiusAt(y) * 1.004), 'faint', { close: true }); });
@@ -670,6 +681,7 @@
     });
 
     /* Four swept fins with bevelled edges */
+    body.painted = true;
     for (i = 0; i < 4; i++) {
       (function (a) {
         var c = Math.cos(a), s = Math.sin(a), w = 0.035;
@@ -686,6 +698,8 @@
         });
       })(i / 4 * 2 * PI + rad(20));
     }
+
+    body.painted = false;
 
     /* Nozzle */
     var bell = [[1.15, 0.2], [1.02, 0.15], [0.9, 0.19], [0.76, 0.27], [0.62, 0.32]].map(function (k) { return circle([0, k[0], 0], k[1], 28, 'y'); });
@@ -869,7 +883,10 @@
         if (!n) [-0.55, 0.55].forEach(function (y) { part.line([[0, y * tall, 0], [ARM * s, y * tall * 0.86, 0]], 'edge').line([[0, y * tall * 0.72, 0], [ARM * s, y * tall * 0.86, 0]], 'detail'); });
         [t, -t].forEach(function (z) {
           var f = [[x0, -tall, z], [x1, -tall, z], [x1, tall, z], [x0, tall, z]];
-          part.polygon(f).line(steps(0, 1, 0.12).map(function (u) { return mix3(f[0], f[1], u); }), 'edge');
+          part.painted = true;
+          part.polygon(f);
+          part.painted = false;
+          part.line(steps(0, 1, 0.12).map(function (u) { return mix3(f[0], f[1], u); }), 'edge');
           part.line(steps(0, 1, 0.06).map(function (u) { return mix3(f[1], f[2], u); }), 'edge');
           part.line(steps(0, 1, 0.12).map(function (u) { return mix3(f[2], f[3], u); }), 'edge');
           part.line(steps(0, 1, 0.06).map(function (u) { return mix3(f[3], f[0], u); }), 'edge');

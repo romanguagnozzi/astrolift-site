@@ -29,10 +29,17 @@ function render(name, o) {
 
   /* 1. depth map of the solids */
   const depth = new Float32Array(bw * bh);          // stores 1 / distance, 0 = nothing there
+  const cover = new Uint8Array(bw * bh);            // 1 = yellow in shade, 2 = yellow in light
+  const sun = new THREE.Vector3(...ASTRO_SCENES.SUN).transformDirection(view).normalize();
   d.model.parts.forEach(part => {
     mv.multiplyMatrices(view, part.node.matrixWorld);
     part.surfaces.forEach(s => {
-      const pts = [];
+      const pts = [], light = [];
+      if (s.painted) for (let i = 0; i < s.pos.length; i += 3) {
+        const q = toView(mv, s.pos[i], s.pos[i + 1], s.pos[i + 2]);
+        v.set(s.nor[i], s.nor[i + 1], s.nor[i + 2]).transformDirection(mv);
+        light.push([v.x, v.y, v.z, -(v.x * q[0] + v.y * q[1] + v.z * q[2])]);
+      }
       for (let i = 0; i < s.pos.length; i += 3) { const q = toScreen(toView(mv, s.pos[i], s.pos[i + 1], s.pos[i + 2])); pts.push([q[0] * S, q[1] * S, q[2]]); }
       for (let i = 0; i < s.idx.length; i += 3) {
         const a = pts[s.idx[i]], b = pts[s.idx[i + 1]], c = pts[s.idx[i + 2]];
@@ -48,7 +55,12 @@ function render(name, o) {
           const wb = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) / area, wc = 1 - wa - wb;
           if (wa < 0 || wb < 0 || wc < 0) continue;
           const iz = wa * ia + wb * ib + wc * ic, k = y * bw + x;
-          if (iz > depth[k]) depth[k] = iz;
+          if (iz > depth[k]) {
+            depth[k] = iz;
+            if (!s.painted) { cover[k] = 0; continue; }
+            const A = light[s.idx[i]], B = light[s.idx[i + 1]], C = light[s.idx[i + 2]], n = [0, 1, 2, 3].map(j => (A[j] * wa * ia + B[j] * wb * ib + C[j] * wc * ic) / iz);
+            cover[k] = (n[0] * sun.x + n[1] * sun.y + n[2] * sun.z) * (n[3] < 0 ? -1 : 1) >= 0 ? 2 : 1;
+          }
         }
       }
     });
@@ -60,12 +72,16 @@ function render(name, o) {
     return iz > 0 && p[2] - 1 / iz > 0.09;
   }
 
+  const paint = (x, y) => { x = Math.round(x * S - 0.5); y = Math.round(y * S - 0.5); return x >= 0 && y >= 0 && x < bw && y < bh && cover[y * bw + x] > 0; };
+  const onPaint = q => paint(q[0], q[1]) || paint(q[0] + 1, q[1]) || paint(q[0] - 1, q[1]) || paint(q[0], q[1] + 1) || paint(q[0], q[1] - 1);
+
   /* 2. walk every line, keep what can be seen, group by brightness and width */
   const groups = {};
   function put(run, pen, level) {
     if (run.length < 2 || level < 1) return;
-    const key = pen[2] >= 0.9 ? 'a' : pen[2] >= 0.5 ? 'b' : 'c';
-    (groups[key + level] = groups[key + level] || []).push(run);
+    const dark = level > 100, key = (pen[0] >= 0.75 ? 'a' : pen[0] >= 0.6 ? 'b' : 'c').toUpperCase();
+    const k = (dark ? key : key.toLowerCase()) + (dark ? level - 100 : level);
+    (groups[k] = groups[k] || []).push(run);
   }
   function walk(view3, pen, alpha, mult) {
     let run = [], level = -1;
@@ -81,7 +97,7 @@ function render(name, o) {
         const m = 40, out = q[0] < -m || q[0] > W + m || q[1] < -m || q[1] > H + m;
         const fog = 1 - 0.62 * Math.min(1, Math.max(0, (q[2] - front) / (back - front)));
         let bright = pen[1] * alpha(u) * mult * fog * (hidden(q) ? (pen[3] > 0.2 ? pen[3] : 0) : 1);
-        const l = out ? 0 : Math.round(Math.min(1, bright) * 9);
+        const n9 = out ? 0 : Math.round(Math.min(1, bright) * 9), l = n9 && onPaint(q) ? n9 + 100 : n9;
         if (l !== level) { if (run.length) { run.push(q); } put(run, pen, level); run = [q]; level = l; } else run.push(q);
       }
     }
@@ -114,8 +130,20 @@ function render(name, o) {
 
   /* 3. write it out */
   const f1 = n => String(Math.round(n * 10) / 10).replace(/^(-?)0\./, '$1.');
-  let defs = '', body = '';
+  /* The yellow: the whole covered area in the shaded tone, then the lit part on top */
+  let body = '';
+  [[1, '#D38A00'], [2, '#F5AE0D']].forEach(t => {
+    const d = regions(cover, bw, bh, t[0]).map(loop => {
+      const all = loop.map(q => [q[0] / S, q[1] / S]), m = all.length >> 1;
+      const p = simplify(all.slice(0, m + 1), 0.3).concat(simplify(all.slice(m), 0.3).slice(1));
+      if (p.length < 4) return '';
+      let area = 0; for (let i = 1; i < p.length; i++) area += p[i - 1][0] * p[i][1] - p[i][0] * p[i - 1][1];
+      return Math.abs(area) < 3 ? '' : 'M' + p.slice(0, -1).map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'z';
+    }).join('');
+    if (d) body += '<path stroke="' + t[1] + '" stroke-width=".5" fill="' + t[1] + '" fill-rule="evenodd" d="' + d + '"/>';
+  });
   const width = { a: 1.6, b: 1.25, c: 1 };
+  let dark = '', pale = '';
   Object.keys(groups).sort().forEach(key => {
     let str = '';
     groups[key].forEach(run => {
@@ -131,12 +159,37 @@ function render(name, o) {
     });
     if (!str) return;
     const kind = key[0], op = (key.slice(1) / 9).toFixed(2).replace(/^0/, '');
-    if (kind === 'a' && key.slice(1) >= 5) {
-      defs += '<path id="' + key + '" d="' + str + '"/>';
-      body += '<use href="#' + key + '" stroke-width="9" opacity=".07"/><use href="#' + key + '" stroke-width="4.5" opacity=".14"/><use href="#' + key + '" stroke-width="' + width.a + '" opacity="' + op + '"/>';
-    } else body += '<path d="' + str + '" stroke-width="' + width[kind] + '" opacity="' + op + '"/>';
+    const one = '<path d="' + str + '" stroke-width="' + width[kind.toLowerCase()] + '" opacity="' + op + '"/>';
+    if (kind < 'a') dark += one; else pale += one;
   });
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" fill="none" stroke="#CCDCEF" stroke-linecap="round" stroke-linejoin="round"><style>path{vector-effect:non-scaling-stroke}</style><defs>' + defs + '</defs>' + body + '</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" fill="none" stroke-linecap="round" stroke-linejoin="round"><style>path{vector-effect:non-scaling-stroke}</style>' + body + '<g stroke="#CFE0EE">' + pale + '</g>' + (dark ? '<g stroke="#0E2036">' + dark + '</g>' : '') + '</svg>';
+}
+
+/* Closed outlines, in pixels, of every area where the map is at least n */
+function regions(map, w, h, n) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && map[y * w + x] >= n, next = new Map(), W1 = w + 2, loops = [];
+  const add = (x0, y0, x1, y1) => { const k = y0 * W1 + x0; (next.get(k) || next.set(k, []).get(k)).push([x1, y1]); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!on(x, y)) continue;
+    if (!on(x, y - 1)) add(x, y, x + 1, y);
+    if (!on(x + 1, y)) add(x + 1, y, x + 1, y + 1);
+    if (!on(x, y + 1)) add(x + 1, y + 1, x, y + 1);
+    if (!on(x - 1, y)) add(x, y + 1, x, y);
+  }
+  for (const k of next.keys()) while (next.get(k).length) {
+    const loop = [[k % W1, Math.floor(k / W1)]];
+    let at = k;
+    do { const list = next.get(at), q = list.pop(); loop.push(q); at = q[1] * W1 + q[0]; } while (at !== k && next.get(at) && next.get(at).length);
+    if (loop.length > 12) loops.push(smoothLoop(loop));
+  }
+  return loops;
+}
+/* take the stair steps out of a pixel outline */
+function smoothLoop(p) {
+  const n = p.length - 1, out = [];
+  for (let i = 0; i < n; i++) { let x = 0, y = 0; for (let j = -2; j <= 2; j++) { const q = p[(i + j + n) % n]; x += q[0]; y += q[1]; } out.push([x / 5, y / 5]); }
+  out.push(out[0]);
+  return out;
 }
 
 /* join loose pieces end to end */

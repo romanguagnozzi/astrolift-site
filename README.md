@@ -34,6 +34,19 @@ Edit one file: `data/teams.js`. Instructions are at the top of it. The board, ca
 
 The top bar and footer are repeated in every page, so a change to a menu link has to be made in all eight files.
 
+## Colors
+
+Training airplanes are painted yellow so everyone can see that a student is flying. That is the whole system:
+
+| Color | Where it goes |
+|---|---|
+| Yellow `#F5AE0D` | Students and their teams: the hero, the teams side, the painted wings, open spots on the board, the main button on blue |
+| Blue `#1F4E79` | Companies and structure: sponsor pages, the background of the drawings, the main button on light ground |
+| Ink `#0E2036` | Text, the launch board, the footer. There is no black or gray on the site, only this blue made darker or lighter |
+| Sky `#CFE0EE`, paper `#F6F9FC` | Quiet sections and reading backgrounds |
+
+Every section has one ground class: `g-yellow`, `g-blue`, `g-ink`, `g-sky` or `g-paper`. Buttons, small text and focus rings take the right color from it. Text on yellow is always ink, never white.
+
 ## Good to know
 
 - The waitlist link appears on every page. To change it, replace the Google Form address in all `.html` files.
@@ -41,4 +54,4 @@ The top bar and footer are repeated in every page, so a change to a menu link ha
 - Nothing loads from other websites. Fonts and Three.js are in this repository.
 - Pushing to `main` updates the live site.
 
-Third-party files: Three.js (MIT), Manrope, Inter and IBM Plex Mono (SIL Open Font License), coastline from Natural Earth (public domain). See `media/fonts/LICENSES.txt`.
+Third-party files: Three.js (MIT), B612 and B612 Mono (SIL Open Font License), coastline from Natural Earth (public domain). See `media/fonts/LICENSES.txt`.

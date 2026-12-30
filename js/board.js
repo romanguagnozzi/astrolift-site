@@ -14,7 +14,7 @@
   var DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-/&.,\'\u2014';
   var KEYS = ['comp', 'team', 'school', 'needs', 'status'];
   var ROW_TIME = 600, BOARD_TIME = 1200;      // a row settles in 0.6 s, the whole board in 1.2 s
-  var COLORS = { white: '#FFFFFF', mist: '#CCDCEF', coral: '#FF6574' };
+  var COLORS = { white: '#FFFFFF', sky: '#CFE0EE', yellow: '#F5AE0D' };
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function fit(text, n) {
@@ -130,7 +130,7 @@
     return { x: b.left - this.origin.left, y: b.top - this.origin.top, n: Math.round(b.width / this.tw) };
   };
 
-  function tone(row, c) { return c < 2 ? 'white' : c === 4 && row.entry && row.entry.open ? 'coral' : 'mist'; }
+  function tone(row, c) { return c < 2 ? 'white' : c === 4 && row.entry && row.entry.open ? 'yellow' : 'sky'; }
 
   /* The run of letters between two characters, like a real drum: short, always forward */
   function run(a, b, most) {
@@ -217,21 +217,21 @@
     g.height = h;
     x = g.getContext('2d');
     var r = Math.max(1, w * 0.1), pad = w * 0.03;
-    x.fillStyle = '#111314';
+    x.fillStyle = '#091728';
     x.fillRect(0, 0, w, h);
     x.beginPath();
     x.moveTo(pad + r, 0); x.arcTo(w - pad, 0, w - pad, h, r); x.arcTo(w - pad, h, pad, h, r); x.arcTo(pad, h, pad, 0, r); x.arcTo(pad, 0, w - pad, 0, r);
     x.save();
     x.clip();
-    x.fillStyle = '#2E3236'; x.fillRect(0, 0, w, h / 2);
-    x.fillStyle = '#222526'; x.fillRect(0, h / 2, w, h / 2);
+    x.fillStyle = '#1A3350'; x.fillRect(0, 0, w, h / 2);
+    x.fillStyle = '#122741'; x.fillRect(0, h / 2, w, h / 2);
     x.restore();
     if (ch !== ' ') {
       var fs = this.fs * k;
       x.fillStyle = COLORS[color];
-      x.font = '500 ' + fs + 'px "IBM Plex Mono", monospace';
+      x.font = '700 ' + fs + 'px "B612 Mono", monospace';
       x.textBaseline = 'alphabetic';
-      x.fillText(ch, this.tw * k * 0.11, (h - fs * 1.3) / 2 + fs * 1.025);
+      x.fillText(ch, this.tw * k * 0.11, (h - fs * 1.215) / 2 + fs * 0.965);
     }
     this.glyphs[id] = g;
     return g;
@@ -257,17 +257,17 @@
       if (p < 0.5) {
         s = Math.cos(p * Math.PI);
         x.drawImage(A, 0, 0, W, half, X, Y + half * (1 - s), W, half * s);
-        x.fillStyle = 'rgba(17,19,20,' + (0.6 * (1 - s)).toFixed(3) + ')';
+        x.fillStyle = 'rgba(9,23,40,' + (0.6 * (1 - s)).toFixed(3) + ')';
         x.fillRect(X, Y + half * (1 - s), W, half * s);
       } else {
         s = -Math.cos(p * Math.PI);
-        x.fillStyle = 'rgba(17,19,20,' + (0.4 * (1 - s)).toFixed(3) + ')';
+        x.fillStyle = 'rgba(9,23,40,' + (0.4 * (1 - s)).toFixed(3) + ')';
         x.fillRect(X, Y + half, W, H - half);
         x.drawImage(B, 0, half, W, H - half, X, Y + half, W, (H - half) * s);
-        x.fillStyle = 'rgba(17,19,20,' + (0.45 * (1 - s)).toFixed(3) + ')';
+        x.fillStyle = 'rgba(9,23,40,' + (0.45 * (1 - s)).toFixed(3) + ')';
         x.fillRect(X, Y + half, W, (H - half) * s);
       }
-      x.fillStyle = '#111314';
+      x.fillStyle = 'rgba(9,23,40,0.5)';
       x.fillRect(X, Y + half - Math.max(1, k) / 2, W, Math.max(1, k));
     }
     if (once) return;
@@ -280,7 +280,7 @@
 
   Board.prototype.tile = function (x, g, X, Y, W, H) {
     x.drawImage(g, X, Y);
-    x.fillStyle = '#111314';
+    x.fillStyle = 'rgba(9,23,40,0.5)';
     x.fillRect(X, Y + Math.round(H / 2) - Math.max(1, this.ratio) / 2, W, Math.max(1, this.ratio));
   };
 
@@ -312,7 +312,7 @@
   };
   /* Wait for the board font, but never for long */
   Board.ready = function () {
-    var font = document.fonts ? document.fonts.load('500 20px "IBM Plex Mono"') : Promise.resolve();
+    var font = document.fonts ? document.fonts.load('700 20px "B612 Mono"') : Promise.resolve();
     return Promise.race([font, new Promise(function (go) { setTimeout(go, 900); })]).catch(function () {});
   };
 

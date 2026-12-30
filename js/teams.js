@@ -46,17 +46,17 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
   function card(t, id) {
-    var c = DATA.competitions[id], open = !t, box = el('li', 'card' + (open ? ' card--open' : ''));
+    var c = DATA.competitions[id], open = !t, box = el('li', 'card ' + (open ? 'card--open g-ink' : 'g-paper'));
     var pic = el('div', 'card__pic'), img = el('img');
     img.src = 'media/scenes/' + c.art + '-wide.svg';
     img.alt = '';
     img.width = 640; img.height = 320;
     img.loading = 'lazy';
     pic.appendChild(img);
-    if (t && t.sample) pic.appendChild(el('span', 'tag tag--sample', 'Sample'));
+    if (t && t.sample) pic.appendChild(el('span', 'tag', 'Sample'));
     box.appendChild(pic);
     var body = el('div', 'card__body');
-    body.appendChild(el('span', 'tag card__tag', c.name));
+    body.appendChild(el('span', 'card__comp', c.name));
     body.appendChild(el('h2', 'card__name', t ? t.team : 'Your team here'));
     body.appendChild(el('p', '', t ? t.school : 'Your university'));
     var list = el('ul');
@@ -66,7 +66,7 @@
       list.appendChild(li);
     });
     body.appendChild(list);
-    var a = el('a', 'btn btn--small ' + (open ? 'btn--go' : 'btn--line'), open ? 'Join the waitlist' : t.sample ? 'See the sample page' : 'See the team page');
+    var a = el('a', 'btn btn--small ' + (open ? '' : 'btn--quiet'), open ? 'Join the waitlist' : t.sample ? 'See the sample page' : 'See the team page');
     a.href = open ? WAITLIST : t.page || 'teams.html';
     a.appendChild(el('span', 'vh', open ? ' to put your ' + c.name + ' team here' : ', ' + t.team));
     body.appendChild(a);

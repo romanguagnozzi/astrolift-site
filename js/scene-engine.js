@@ -5,16 +5,22 @@
   on screen, and stops completely when nothing is visible or the tab is hidden.
 
   How a frame is made:
-    1. solids are drawn into a depth texture, so we know what is in front
-    2. every line becomes a soft-edged strip with a glow, dimmed where a solid hides it
+    1. solids are drawn into a depth texture, so we know what is in front, and the
+       parts covered in yellow are marked in the same pass
+    2. the yellow is laid down flat, in a lit and a shaded tone
+    3. every line becomes a soft-edged strip, dimmed where a solid hides it: pale on
+       the blue background, dark where it crosses the yellow
 */
 (function (root) {
   'use strict';
 
   var T = root.THREE;
-  var MIST = [0.800, 0.863, 0.937];    // #CCDCEF
-  var CORAL = [1.000, 0.396, 0.455];   // #FF6574
-  var SOLID = 1, LINE = 2;
+  var LINES = [0.812, 0.878, 0.933];   // #CFE0EE
+  var WARM = [1, 1, 1];                // lines of the scene being pointed at
+  var LIT = [0.961, 0.682, 0.051];     // #F5AE0D
+  var SHADE = [0.827, 0.541, 0.000];   // #D38A00
+  var INK = [0.055, 0.125, 0.212];     // #0E2036
+  var SOLID = 1, LINE = 2, FILL = 3;
 
   var VERT = [
     'attribute vec3 iA, iB;',
@@ -60,10 +66,17 @@
   var FRAG = [
     'precision highp float;',
     'uniform vec3 uColor;',
-    'uniform float uPx, uTime, uGain, uOpacity, uLight;',
+    'uniform float uPx, uTime, uGain, uOpacity, uLight, uPass;',
+    'uniform vec3 uLit, uShade, uInk;',
+    'uniform vec2 uCanvas;',
+    'uniform sampler2D uCover;',
     'varying vec2 vP, vVis;',
     'varying vec4 vAB, vPath, vPen, vFlow;',
+    'float yellow(vec2 o) { return texture2D(uCover, (gl_FragCoord.xy + o * uPx) / uCanvas).x; }',
     'void main() {',
+    '  vec2 cover = texture2D(uCover, gl_FragCoord.xy / uCanvas).xy;',
+    '  if (uPass > 0.5) { if (cover.x < 0.5) discard; }',
+    '  else if (max(max(yellow(vec2(1.3, 0.0)), yellow(vec2(-1.3, 0.0))), max(yellow(vec2(0.0, 1.3)), yellow(vec2(0.0, -1.3)))) > 0.5) discard;',
     '  vec2 ab = vAB.zw - vAB.xy;',
     '  float s = clamp(dot(vP - vAB.xy, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);',
     '  float d = distance(vP, vAB.xy + ab * s) / uPx;',
@@ -73,9 +86,44 @@
     '  float move = mix(vFlow.w, 1.0, pow(x, 5.0));',
     '  float i = max(core, halo) * vPen.y * mix(vVis.x, vVis.y, s) * mix(vPath.z, vPath.w, s) * move;',
     '  i = clamp(i * uGain * uLight, 0.0, 1.0) * uOpacity;',
-    '  gl_FragColor = vec4(uColor * i, i);',
+    '  if (uPass < 0.5) { gl_FragColor = vec4(uColor * i, i); return; }',
+    '  float k = uOpacity, j = clamp(core * vPen.y * 1.15 * mix(vVis.x, vVis.y, s) * mix(vPath.z, vPath.w, s) * move * uGain, 0.0, 1.0);',
+    '  gl_FragColor = vec4(mix(mix(uShade, uLit, step(0.5, cover.y)), uInk, j) * k, k);',
     '}'
   ].join('\n');
+
+  /* Marks what is covered in yellow, and whether it faces the light */
+  var MARK_VERT = [
+    'varying vec3 vN, vV;',
+    'void main() {',
+    '  vec4 p = modelViewMatrix * vec4(position, 1.0);',
+    '  vN = normalMatrix * normal; vV = -p.xyz;',
+    '  gl_Position = projectionMatrix * p;',
+    '}'
+  ].join('\n');
+  var MARK_FRAG = [
+    'varying vec3 vN, vV;',
+    'uniform vec3 uSun;',
+    'void main() {',
+    '  vec3 n = normalize(vN);',
+    '  if (dot(n, vV) < 0.0) n = -n;',
+    '  gl_FragColor = vec4(1.0, step(0.0, dot(n, uSun)), 0.0, 1.0);',
+    '}'
+  ].join('\n');
+  var FILL_FRAG = [
+    'uniform vec3 uLit, uShade;',
+    'uniform vec2 uCanvas;',
+    'uniform float uOpacity;',
+    'uniform sampler2D uCover;',
+    'void main() {',
+    '  vec2 cover = texture2D(uCover, gl_FragCoord.xy / uCanvas).xy;',
+    '  float k = step(0.5, cover.x) * uOpacity;',
+    '  gl_FragColor = vec4(mix(uShade, uLit, step(0.5, cover.y)) * k, k);',
+    '}'
+  ].join('\n');
+
+  /* The light, in the scene's own directions. Shared with the export script */
+  var SUN = [0.30, 0.86, 0.42];
 
   /* Two triangles, stretched over each line by the vertex shader */
   function lineGeometry(count) {
@@ -193,11 +241,22 @@
     this.shared = {
       uView: { value: new T.Vector4() }, uCanvas: { value: new T.Vector2() }, uPx: { value: 1 },
       uNear: { value: 1 }, uFar: { value: 420 }, uFront: { value: reach * 0.8 }, uBack: { value: reach * 1.9 },
-      uDepth: { value: null }, uColor: { value: new T.Vector3(MIST[0], MIST[1], MIST[2]) },
+      uDepth: { value: null }, uColor: { value: new T.Vector3(LINES[0], LINES[1], LINES[2]) },
+      uCover: { value: null }, uPass: { value: 0 }, uSun: { value: new T.Vector3() },
+      uLit: { value: new T.Vector3(LIT[0], LIT[1], LIT[2]) }, uShade: { value: new T.Vector3(SHADE[0], SHADE[1], SHADE[2]) }, uInk: { value: new T.Vector3(INK[0], INK[1], INK[2]) },
       uTime: { value: 0 }, uOpacity: { value: 0 }, uLight: { value: 1 }
     };
     this.outlines = [];
-    var hide = new T.MeshBasicMaterial({ side: T.DoubleSide });
+    this.inks = [];
+    var hide = new T.MeshBasicMaterial({ side: T.DoubleSide, color: 0x000000 });
+    var mark = new T.ShaderMaterial({ uniforms: { uSun: this.shared.uSun }, vertexShader: MARK_VERT, fragmentShader: MARK_FRAG, side: T.DoubleSide });
+    var sheet = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      uniforms: { uLit: this.shared.uLit, uShade: this.shared.uShade, uCanvas: this.shared.uCanvas, uOpacity: this.shared.uOpacity, uCover: this.shared.uCover },
+      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: FILL_FRAG, depthTest: false, depthWrite: false, blending: T.NoBlending
+    }));
+    sheet.frustumCulled = false;
+    sheet.layers.set(FILL);
+    this.scene.add(sheet);
     model.parts.forEach(function (part) {
       var uniforms = { uGain: part.gain };
       Object.keys(self.shared).forEach(function (k) { uniforms[k] = self.shared[k]; });
@@ -205,6 +264,7 @@
         uniforms: uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false,
         blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor
       });
+      self.inks.push(ink);
       if (part.lines.length) {
         var data = cut(part.lines, model.detail), g = lineGeometry(data.count);
         attach(g, data);
@@ -216,8 +276,9 @@
       part.surfaces.forEach(function (surface) {
         var s = new T.BufferGeometry();
         s.setAttribute('position', new T.BufferAttribute(surface.pos, 3));
+        if (surface.painted) s.setAttribute('normal', new T.BufferAttribute(surface.nor, 3));
         s.setIndex(new T.BufferAttribute(surface.idx, 1));
-        var solid = new T.Mesh(s, hide);
+        var solid = new T.Mesh(s, surface.painted ? mark : hide);
         solid.layers.set(SOLID);
         solid.frustumCulled = false;
         part.node.add(solid);
@@ -251,11 +312,18 @@
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.updateMatrixWorld();
     this.scene.updateMatrixWorld();
+    this.shared.uSun.value.set(SUN[0], SUN[1], SUN[2]).transformDirection(cam.matrixWorldInverse);
     for (var i = 0; i < this.outlines.length; i++) {
       var o = this.outlines[i];
       this.local.copy(cam.position).applyMatrix4(this.inverse.copy(o.part.node.matrixWorld).invert());
       o.refresh([this.local.x, this.local.y, this.local.z]);
     }
+  };
+
+  /* 0: pale lines on the background, brightest wins. 1: dark lines on yellow, darkest wins */
+  Drawing.prototype.pass = function (n) {
+    this.shared.uPass.value = n;
+    this.inks.forEach(function (m) { m.blendEquation = n ? T.MinEquation : T.MaxEquation; });
   };
 
   /* ------------------------------------------------------------------ */
@@ -391,7 +459,7 @@
       s.uTime.value = self.time;
       s.uOpacity.value = stage.shown * stage.shown * (3 - 2 * stage.shown);
       s.uLight.value = v.dimmed * (1 + k * 0.12);
-      s.uColor.value.set(MIST[0] + (CORAL[0] - MIST[0]) * k, MIST[1] + (CORAL[1] - MIST[1]) * k, MIST[2] + (CORAL[2] - MIST[2]) * k);
+      s.uColor.value.set(LINES[0] + (WARM[0] - LINES[0]) * k, LINES[1] + (WARM[1] - LINES[1]) * k, LINES[2] + (WARM[2] - LINES[2]) * k);
       s.uDepth.value = self.depth.depthTexture;
       d.pose(self.time, vw / vh);
       list.push([d, x, y, vw, vh]);
@@ -402,10 +470,11 @@
       self.depth.scissor.set(q[1], q[2], q[3], q[4]);
       gl.setRenderTarget(self.depth);
       gl.clear(true, true, false);
-      q[0].shared.uDepth.value = null;
+      q[0].shared.uDepth.value = q[0].shared.uCover.value = null;
       q[0].camera.layers.set(SOLID);
       gl.render(q[0].scene, q[0].camera);
       q[0].shared.uDepth.value = self.depth.depthTexture;
+      q[0].shared.uCover.value = self.depth.texture;
     });
     gl.setRenderTarget(null);
     gl.setScissorTest(false);
@@ -415,7 +484,12 @@
     list.forEach(function (q) {
       gl.setViewport(q[1], q[2], q[3], q[4]);
       gl.setScissor(q[1], q[2], q[3], q[4]);
+      q[0].camera.layers.set(FILL);
+      gl.render(q[0].scene, q[0].camera);
       q[0].camera.layers.set(LINE);
+      q[0].pass(0);
+      gl.render(q[0].scene, q[0].camera);
+      q[0].pass(1);
       gl.render(q[0].scene, q[0].camera);
     });
     /* Only now can the still drawing underneath go */
@@ -425,6 +499,7 @@
   root.ASTRO_SCENES = {
     Engine: Engine,
     Drawing: Drawing,
+    SUN: SUN,
     outlineSegments: outlineSegments
   };
 })(typeof window !== 'undefined' ? window : globalThis);
