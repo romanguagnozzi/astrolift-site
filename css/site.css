@@ -240,7 +240,8 @@ h2 + p { margin-top: 16px; }
   .has-path { --path: 58px; }
   .hero { display: grid; grid-template-columns: 38% minmax(0, 1fr); height: calc(100svh - var(--path)); min-height: 480px; max-height: 1280px; }
   .hero__say { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--top) + 12px) clamp(20px, 2vw, 40px) 24px var(--gutter); }
-  .hero h1 { font-size: clamp(2.5rem, min(4.5vw, 9svh), 5.5rem); }
+  /* sized so "aerospace team" stays on one line */
+  .hero h1 { font-size: clamp(2.375rem, min(4.35vw, 9svh), 5.5rem); }
   .hero .lead { max-width: 27em; }
   .strips { height: auto; min-height: 0; max-height: none; }
   /* calmer drawing behind the menu links, which sit on blue here */
@@ -256,7 +257,7 @@ h2 + p { margin-top: 16px; }
 }
 /* Short laptop screens: everything still fits above the flight path */
 @media (min-width: 1024px) and (max-height: 720px) {
-  .hero h1 { font-size: clamp(2.25rem, min(4.5vw, 8svh), 5.5rem); }
+  .hero h1 { font-size: clamp(2.25rem, min(4.35vw, 8svh), 5.5rem); }
   .hero__say { padding-top: var(--top); padding-bottom: 12px; }
   .hero .lead { margin-top: 16px; font-size: 1rem; line-height: 1.5; }
   .hero .actions { margin-top: 18px; }
