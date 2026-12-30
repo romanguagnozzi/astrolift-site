@@ -17,6 +17,7 @@ Edit one file: `data/teams.js`. Instructions are at the top of it. The board, ca
 | `sponsor-sample.html` | Sample sponsor page |
 | `about.html` | About, questions, contact |
 | `privacy.html` | Privacy |
+| `terms.html` | Terms for the waitlist website. A draft: replace it before accounts or pledges open |
 | `404.html` | Page not found |
 
 ## Parts
@@ -32,7 +33,7 @@ Edit one file: `data/teams.js`. Instructions are at the top of it. The board, ca
 | `media/scenes` | Still versions of the drawings, used on phones, with reduced motion and without WebGL |
 | `tools/export-scenes.js` | Remakes those stills if the shapes change: `node tools/export-scenes.js` |
 
-The top bar and footer are repeated in every page, so a change to a menu link has to be made in all eight files.
+The top bar and footer are repeated in every page, so a change to a menu link has to be made in all nine files.
 
 ## Colors
 

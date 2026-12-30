@@ -166,10 +166,12 @@ h2 + p { margin-top: 16px; }
 .foot__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .foot__links a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
-.foot__end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; font-size: var(--t-small); color: var(--soft); }
+.foot__end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 40px; font-size: var(--t-small); color: var(--soft); }
+.foot__end ul { display: flex; gap: 28px; }
+.foot__end a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-underline-offset: 0.3em; }
 @media (min-width: 900px) {
   .foot__grid { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  .foot__links { grid-template-columns: repeat(3, auto); gap: 0 64px; }
+  .foot__links { grid-template-columns: repeat(4, auto); gap: 0 clamp(28px, 3.4vw, 56px); }
 }
 
 /* 6 Home ------------------------------------------------------------------ */
