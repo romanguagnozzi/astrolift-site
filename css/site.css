@@ -95,6 +95,9 @@ h1 { font-size: var(--t-title); line-height: 1.04; }
 h2 { font-size: var(--t-section); line-height: 1.1; }
 h3 { font-size: var(--t-heading); line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
 .lead { font-size: var(--t-intro); line-height: 1.6; max-width: 34em; }
+.lead { text-wrap: pretty; }
+/* the question that opens an intro */
+.lead strong { display: block; margin-bottom: 6px; font-size: 1.2em; line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance; }
 .soft { color: var(--soft); }
 h1 + .lead { margin-top: 24px; }
 h2 + p { margin-top: 16px; }
