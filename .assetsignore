@@ -1,0 +1,12 @@
+# Project files that visitors do not need
+.git
+.gitignore
+.github
+.wrangler
+node_modules
+dist
+tools
+README.md
+amplify.yml
+package.json
+wrangler.jsonc

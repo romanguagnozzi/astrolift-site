@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://joinastrolift.com/</loc></url>
-  <url><loc>https://joinastrolift.com/teams.html</loc></url>
-  <url><loc>https://joinastrolift.com/sponsors.html</loc></url>
-  <url><loc>https://joinastrolift.com/about.html</loc></url>
-  <url><loc>https://joinastrolift.com/team-sample.html</loc></url>
-  <url><loc>https://joinastrolift.com/sponsor-sample.html</loc></url>
-  <url><loc>https://joinastrolift.com/privacy.html</loc></url>
-  <url><loc>https://joinastrolift.com/terms.html</loc></url>
+  <url><loc>https://joinastrolift.com/teams</loc></url>
+  <url><loc>https://joinastrolift.com/sponsors</loc></url>
+  <url><loc>https://joinastrolift.com/about</loc></url>
+  <url><loc>https://joinastrolift.com/team-sample</loc></url>
+  <url><loc>https://joinastrolift.com/sponsor-sample</loc></url>
+  <url><loc>https://joinastrolift.com/privacy</loc></url>
+  <url><loc>https://joinastrolift.com/terms</loc></url>
 </urlset>

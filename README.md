@@ -35,6 +35,13 @@ Edit one file: `data/teams.js`. Instructions are at the top of it. The board, ca
 
 The top bar and footer are repeated in every page, so a change to a menu link has to be made in all nine files.
 
+## Security
+
+- `_headers` tells browsers what the site may load: only its own files, plus Cloudflare's visitor counter. If you add a font, script, video or image from another website, it will be blocked until it is listed there.
+- If the one-line script in the page head changes, its `sha256` code in `_headers` has to change too.
+- `.assetsignore` lists project files that are not put online. `wrangler.jsonc` holds the Cloudflare settings.
+- This repository is public. Never put passwords, keys or people's details in it.
+
 ## Colors
 
 Training airplanes are painted yellow so everyone can see that a student is flying. That is the whole system:
