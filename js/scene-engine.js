@@ -15,11 +15,14 @@
   'use strict';
 
   var T = root.THREE;
-  var LINES = [0.812, 0.878, 0.933];   // #CFE0EE
+  var LINES = [0.737, 0.773, 0.808];   // #BCC5CE, grey wire
   var WARM = [1, 1, 1];                // lines of the scene being pointed at
-  var LIT = [0.961, 0.682, 0.051];     // #F08A5D
-  var SHADE = [0.827, 0.541, 0.000];   // #CD6030
+  var LIT = [0.941, 0.541, 0.365];     // #F08A5D
+  var SHADE = [0.804, 0.376, 0.188];   // #CD6030
   var INK = [0.055, 0.125, 0.212];     // #0E2036
+  /* At rest nothing is covered: the wings are bare wire on the blue behind them */
+  var BARE = [0.122, 0.306, 0.475];    // #1F4E79
+  var BARE_SHADE = [0.106, 0.271, 0.424]; // #1B456C
   var SOLID = 1, LINE = 2, FILL = 3;
 
   var VERT = [
@@ -323,7 +326,8 @@
   /* 0: pale lines on the background, brightest wins. 1: dark lines on orange, darkest wins */
   Drawing.prototype.pass = function (n) {
     this.shared.uPass.value = n;
-    this.inks.forEach(function (m) { m.blendEquation = n ? T.MinEquation : T.MaxEquation; });
+    var bare = this.covered;
+    this.inks.forEach(function (m) { m.blendEquation = n && bare < 0.4 ? T.MaxEquation : n ? T.MinEquation : T.MaxEquation; });
   };
 
   /* ------------------------------------------------------------------ */
@@ -460,6 +464,9 @@
       s.uOpacity.value = stage.shown * stage.shown * (3 - 2 * stage.shown);
       s.uLight.value = v.dimmed * (1 + k * 0.12);
       s.uColor.value.set(LINES[0] + (WARM[0] - LINES[0]) * k, LINES[1] + (WARM[1] - LINES[1]) * k, LINES[2] + (WARM[2] - LINES[2]) * k);
+      /* the drawing being pointed at gets its orange covering */
+      d.covered = k;
+      blend(s.uLit.value, BARE, LIT, k); blend(s.uShade.value, BARE_SHADE, SHADE, k); blend(s.uInk.value, LINES, INK, k);
       s.uDepth.value = self.depth.depthTexture;
       d.pose(self.time, vw / vh);
       list.push([d, x, y, vw, vh]);
@@ -495,6 +502,8 @@
     /* Only now can the still drawing underneath go */
     if (stage.shown >= 1 && !stage.seen) { stage.seen = true; stage.box.classList.add('is-live'); }
   };
+
+  function blend(to, a, b, k) { to.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k); }
 
   root.ASTRO_SCENES = {
     Engine: Engine,

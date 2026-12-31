@@ -47,16 +47,17 @@ The top bar and footer are repeated in every page, so a change to a menu link ha
 
 ## Colors
 
-Orange is the high-visibility color test and training aircraft wear. It marks students and their teams. That is the whole system:
+Navy does most of the work, the drawings are bare grey wire, and orange is kept small so it always means something:
 
 | Color | Where it goes |
 |---|---|
-| Orange `#F08A5D` | Students and their teams: the hero, the teams side, the painted wings, open spots on the board, the main button on blue |
+| Orange `#F08A5D` | Used sparingly: the main button on navy, open spots on the board, the flight path, and the wings of the drawing someone points at |
+| Wire `#BCC5CE` | The line drawings and the thin line above the footer. Grey `#E2E6EA` is the teams side of the homepage |
 | Blue `#1F4E79` | Companies and structure: sponsor pages, the background of the drawings, the main button on light ground |
-| Ink `#0E2036` | Text, the launch board, the footer. There is no black or gray on the site, only this blue made darker or lighter |
+| Ink `#0E2036` | The homepage heading, text, the launch board, the footer |
 | Sky `#CFE0EE`, paper `#F6F9FC` | Quiet sections and reading backgrounds |
 
-Every section has one ground class: `g-orange`, `g-blue`, `g-ink`, `g-sky` or `g-paper`. Buttons, small text and focus rings take the right color from it. Text on orange is always ink, never white.
+Every section has one ground class: `g-orange`, `g-blue`, `g-ink`, `g-sky`, `g-grey` or `g-paper`. Buttons, small text and focus rings take the right color from it. Text on orange is always ink, never white.
 
 ## Good to know
 
