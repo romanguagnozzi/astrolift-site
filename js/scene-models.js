@@ -86,7 +86,7 @@
     this.surfaces = [];          // solids: they hide lines behind them
     this.lines = [];             // drawn lines
     this.gain = { value: 1 };    // brightness of the whole part, can animate
-    this.painted = false;        // true: solids added from now on are covered in orange
+    this.painted = false;        // true: solids added from now on are covered in peach
     if (parent) (parent.node || parent).add(this.node);
     if (options.list) options.list.push(this);
   }

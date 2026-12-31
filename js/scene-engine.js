@@ -6,23 +6,23 @@
 
   How a frame is made:
     1. solids are drawn into a depth texture, so we know what is in front, and the
-       parts covered in orange are marked in the same pass
-    2. the orange is laid down flat, in a lit and a shaded tone
+       parts covered in peach are marked in the same pass
+    2. the peach is laid down flat, in a lit and a shaded tone
     3. every line becomes a soft-edged strip, dimmed where a solid hides it: pale on
-       the blue background, dark where it crosses the orange
+       the dark background, dark where it crosses the peach
 */
 (function (root) {
   'use strict';
 
   var T = root.THREE;
-  var LINES = [0.737, 0.773, 0.808];   // #BCC5CE, grey wire
+  var LINES = [0.749, 0.855, 0.831];   // #BFDAD4, pale mint wire
   var WARM = [1, 1, 1];                // lines of the scene being pointed at
-  var LIT = [0.941, 0.541, 0.365];     // #F08A5D
-  var SHADE = [0.804, 0.376, 0.188];   // #CD6030
-  var INK = [0.055, 0.125, 0.212];     // #0E2036
-  /* At rest nothing is covered: the wings are bare wire on the blue behind them */
-  var BARE = [0.122, 0.306, 0.475];    // #1F4E79
-  var BARE_SHADE = [0.106, 0.271, 0.424]; // #1B456C
+  var LIT = [1, 0.796, 0.604];         // #FFCB9A, peach
+  var SHADE = [0.824, 0.624, 0.463];   // #D29F76, tan
+  var INK = [0.173, 0.208, 0.192];     // #2C3531
+  /* At rest nothing is covered: the wings are bare wire on the dark teal behind them */
+  var BARE = [0.071, 0.227, 0.227];    // #123A3A
+  var BARE_SHADE = [0.059, 0.196, 0.196]; // #0F3232
   var SOLID = 1, LINE = 2, FILL = 3;
 
   var VERT = [
@@ -69,17 +69,18 @@
   var FRAG = [
     'precision highp float;',
     'uniform vec3 uColor;',
-    'uniform float uPx, uTime, uGain, uOpacity, uLight, uPass;',
+    'uniform float uPx, uTime, uGain, uOpacity, uLight, uPass, uFoot;',
     'uniform vec3 uLit, uShade, uInk;',
+    'uniform vec4 uView;',
     'uniform vec2 uCanvas;',
     'uniform sampler2D uCover;',
     'varying vec2 vP, vVis;',
     'varying vec4 vAB, vPath, vPen, vFlow;',
-    'float orange(vec2 o) { return texture2D(uCover, (gl_FragCoord.xy + o * uPx) / uCanvas).x; }',
+    'float peach(vec2 o) { return texture2D(uCover, (gl_FragCoord.xy + o * uPx) / uCanvas).x; }',
     'void main() {',
     '  vec2 cover = texture2D(uCover, gl_FragCoord.xy / uCanvas).xy;',
     '  if (uPass > 0.5) { if (cover.x < 0.5) discard; }',
-    '  else if (max(max(orange(vec2(1.3, 0.0)), orange(vec2(-1.3, 0.0))), max(orange(vec2(0.0, 1.3)), orange(vec2(0.0, -1.3)))) > 0.5) discard;',
+    '  else if (max(max(peach(vec2(1.3, 0.0)), peach(vec2(-1.3, 0.0))), max(peach(vec2(0.0, 1.3)), peach(vec2(0.0, -1.3)))) > 0.5) discard;',
     '  vec2 ab = vAB.zw - vAB.xy;',
     '  float s = clamp(dot(vP - vAB.xy, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);',
     '  float d = distance(vP, vAB.xy + ab * s) / uPx;',
@@ -88,14 +89,14 @@
     '  float x = fract(mix(vPath.x, vPath.y, s) * vFlow.x - uTime * vFlow.y + vFlow.z);',
     '  float move = mix(vFlow.w, 1.0, pow(x, 5.0));',
     '  float i = max(core, halo) * vPen.y * mix(vVis.x, vVis.y, s) * mix(vPath.z, vPath.w, s) * move;',
-    '  i = clamp(i * uGain * uLight, 0.0, 1.0) * uOpacity;',
+    '  i = clamp(i * uGain * uLight, 0.0, 1.0) * uOpacity * mix(1.0, smoothstep(0.02, 0.30, (gl_FragCoord.y - uView.y) / uView.w), uFoot);',
     '  if (uPass < 0.5) { gl_FragColor = vec4(uColor * i, i); return; }',
     '  float k = uOpacity, j = clamp(core * vPen.y * 1.15 * mix(vVis.x, vVis.y, s) * mix(vPath.z, vPath.w, s) * move * uGain, 0.0, 1.0);',
     '  gl_FragColor = vec4(mix(mix(uShade, uLit, step(0.5, cover.y)), uInk, j) * k, k);',
     '}'
   ].join('\n');
 
-  /* Marks what is covered in orange, and whether it faces the light */
+  /* Marks what is covered in peach, and whether it faces the light */
   var MARK_VERT = [
     'varying vec3 vN, vV;',
     'void main() {',
@@ -247,7 +248,8 @@
       uDepth: { value: null }, uColor: { value: new T.Vector3(LINES[0], LINES[1], LINES[2]) },
       uCover: { value: null }, uPass: { value: 0 }, uSun: { value: new T.Vector3() },
       uLit: { value: new T.Vector3(LIT[0], LIT[1], LIT[2]) }, uShade: { value: new T.Vector3(SHADE[0], SHADE[1], SHADE[2]) }, uInk: { value: new T.Vector3(INK[0], INK[1], INK[2]) },
-      uTime: { value: 0 }, uOpacity: { value: 0 }, uLight: { value: 1 }
+      uTime: { value: 0 }, uOpacity: { value: 0 }, uLight: { value: 1 },
+      uFoot: { value: options.foot ? 1 : 0 }      // 1: the lines fade out towards the bottom, where words follow
     };
     this.outlines = [];
     this.inks = [];
@@ -323,7 +325,7 @@
     }
   };
 
-  /* 0: pale lines on the background, brightest wins. 1: dark lines on orange, darkest wins */
+  /* 0: pale lines on the background, brightest wins. 1: dark lines on peach, darkest wins */
   Drawing.prototype.pass = function (n) {
     this.shared.uPass.value = n;
     var bare = this.covered;
@@ -464,7 +466,7 @@
       s.uOpacity.value = stage.shown * stage.shown * (3 - 2 * stage.shown);
       s.uLight.value = v.dimmed * (1 + k * 0.12);
       s.uColor.value.set(LINES[0] + (WARM[0] - LINES[0]) * k, LINES[1] + (WARM[1] - LINES[1]) * k, LINES[2] + (WARM[2] - LINES[2]) * k);
-      /* the drawing being pointed at gets its orange covering */
+      /* the drawing being pointed at gets its peach covering */
       d.covered = k;
       blend(s.uLit.value, BARE, LIT, k); blend(s.uShade.value, BARE_SHADE, SHADE, k); blend(s.uInk.value, LINES, INK, k);
       s.uDepth.value = self.depth.depthTexture;

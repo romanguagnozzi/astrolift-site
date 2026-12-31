@@ -29,7 +29,7 @@ function render(name, o) {
 
   /* 1. depth map of the solids */
   const depth = new Float32Array(bw * bh);          // stores 1 / distance, 0 = nothing there
-  const cover = new Uint8Array(bw * bh);            // 1 = orange in shade, 2 = orange in light
+  const cover = new Uint8Array(bw * bh);            // 1 = peach in shade, 2 = peach in light
   const sun = new THREE.Vector3(...ASTRO_SCENES.SUN).transformDirection(view).normalize();
   d.model.parts.forEach(part => {
     mv.multiplyMatrices(view, part.node.matrixWorld);
@@ -130,9 +130,9 @@ function render(name, o) {
 
   /* 3. write it out */
   const f1 = n => String(Math.round(n * 10) / 10).replace(/^(-?)0\./, '$1.');
-  /* The orange: the whole covered area in the shaded tone, then the lit part on top */
+  /* The peach: the whole covered area in the shaded tone, then the lit part on top */
   let body = '';
-  [[1, '#CD6030'], [2, '#F08A5D']].forEach(t => {
+  [[1, '#0F3232'], [2, '#123A3A']].forEach(t => {
     const d = regions(cover, bw, bh, t[0]).map(loop => {
       const all = loop.map(q => [q[0] / S, q[1] / S]), m = all.length >> 1;
       const p = simplify(all.slice(0, m + 1), 0.3).concat(simplify(all.slice(m), 0.3).slice(1));
@@ -162,7 +162,7 @@ function render(name, o) {
     const one = '<path d="' + str + '" stroke-width="' + width[kind.toLowerCase()] + '" opacity="' + op + '"/>';
     if (kind < 'a') dark += one; else pale += one;
   });
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" fill="none" stroke-linecap="round" stroke-linejoin="round"><style>path{vector-effect:non-scaling-stroke}</style>' + body + '<g stroke="#CFE0EE">' + pale + '</g>' + (dark ? '<g stroke="#0E2036">' + dark + '</g>' : '') + '</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" fill="none" stroke-linecap="round" stroke-linejoin="round"><style>path{vector-effect:non-scaling-stroke}</style>' + body + '<g stroke="#BFDAD4">' + pale + '</g>' + (dark ? '<g stroke="#BFDAD4">' + dark + '</g>' : '') + '</svg>';
 }
 
 /* Closed outlines, in pixels, of every area where the map is at least n */
@@ -220,9 +220,8 @@ function simplify(p, e) {
 }
 
 const jobs = {
-  'dbf-tall': ['dbf', { w: 620, h: 848 }], 'aero-tall': ['aero', { w: 620, h: 848 }], 'rocket-tall': ['rocket', { w: 620, h: 848, active: 0.12 }], 'cubesat-tall': ['cubesat', { w: 620, h: 848 }],
-  'dbf-wide': ['dbf', { w: 640, h: 320, wide: true, time: 1 }], 'aero-wide': ['aero', { w: 640, h: 320, wide: true, time: 1 }], 'rocket-wide': ['rocket', { w: 640, h: 320, wide: true, time: 1 }], 'cubesat-wide': ['cubesat', { w: 640, h: 320, wide: true, time: 1 }],
-  'rocket-liftoff': ['rocket', { w: 900, h: 900, lift: 7.5, active: 1, time: 4 }], 'rocket-liftoff-phone': ['rocket', { w: 780, h: 860, lift: 2.3, active: 1, time: 4 }]
+  'dbf-tall': ['dbf', { w: 620, h: 740, time: 1 }], 'aero-tall': ['aero', { w: 620, h: 740, time: 1, zoom: 0.66 }], 'rocket-tall': ['rocket', { w: 620, h: 740, time: 1 }], 'cubesat-tall': ['cubesat', { w: 620, h: 740, time: 1 }],
+  'dbf-wide': ['dbf', { w: 640, h: 320, wide: true, time: 1 }], 'aero-wide': ['aero', { w: 640, h: 320, wide: true, time: 1 }], 'rocket-wide': ['rocket', { w: 640, h: 320, wide: true, time: 1 }], 'cubesat-wide': ['cubesat', { w: 640, h: 320, wide: true, time: 1 }]
 };
 const only = process.argv.slice(2);
 fs.mkdirSync(path.join(root, 'media/scenes'), { recursive: true });

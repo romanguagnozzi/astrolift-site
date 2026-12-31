@@ -12,7 +12,7 @@
 
   /* Phone menu */
   var button = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
-  var rest = [document.getElementById('main'), document.querySelector('.foot'), document.querySelector('.notice'), document.querySelector('.path')];
+  var rest = [document.getElementById('main'), document.querySelector('.foot'), document.querySelector('.notice')];
 
   function setMenu(open) {
     menu.hidden = !open;

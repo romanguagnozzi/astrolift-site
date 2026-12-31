@@ -1,186 +1,182 @@
-/* AstroLift homepage: the four strips, the flight path, the climbing line, lift-off. */
+/*
+  AstroLift homepage: the rocket, the competitions, the climbing line.
+
+  The rocket is a stack of pictures: the rocket with a hole in it, the light that gets out,
+  the flame, twenty loose plates and a patch with the hole closed. Scrolling, or pointing at
+  "Join the waitlist", sends the plates home and closes the hole.
+*/
 (function () {
   'use strict';
 
-  var A = window.ASTRO;
+  var A = window.ASTRO, calm = A.calm;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function smooth(v) { v = clamp(v); return v * v * (3 - 2 * v); }
 
-  /* ------------------------------------------------------------------ */
-  /* The four strips                                                     */
-  /* The open strip takes half the width, the rest share the other half.  */
-  /* Widths ease toward their goal from wherever they are, so a fast      */
-  /* mouse can never make them jump. The total never changes while one    */
-  /* is open, so an edge can never slide past a pointer that is inside.   */
-  /* ------------------------------------------------------------------ */
+  var hero = document.querySelector('.hero'), launch = hero.querySelector('.launch'), pad = document.querySelector('.pad');
+  function part(name) { return launch.querySelector('.launch__' + name); }
+  var rocket = part('rocket'), whole = part('whole'), light = part('light'), flame = part('flame');
+  var sky = [].slice.call(document.querySelectorAll('.gas img')), notes = [].slice.call(launch.querySelectorAll('.note'));
 
-  var box = document.querySelector('.strips');
-  var items = [].slice.call(box.querySelectorAll('.strip'));
-  var grow = items.map(function () { return 1; });
-  var open = -1, engine = null, own = 0, last = 0;
-  var mouse = window.matchMedia('(hover: hover) and (min-width: 768px)');
+  /* Where the hole is, in design pixels, and each plate's way there */
+  var HOLE = [1040.5, 325];
+  var bits = [].slice.call(launch.querySelectorAll('.bits i')).map(function (el, i) {
+    var get = function (k) { return parseFloat(el.style.getPropertyValue(k)); };
+    var x = get('--x') + get('--w') / 2, y = get('--y') + get('--h') / 2, a = i * 2.399;      // spread evenly round the hole
+    var end = [HOLE[0] + Math.cos(a) * (12 + i * 1.9) - x, HOLE[1] + Math.sin(a) * (12 + i * 2.6) - y], far = Math.hypot(end[0], end[1]);
+    return { el: el, end: end, far: far, bend: [end[1] * -0.22, end[0] * 0.10], phase: i * 1.7, depth: 0.6 + (i % 5) * 0.22, spin: (i % 2 ? 1 : -1) * (50 + (i * 37) % 80) };
+  });
+  var most = Math.max.apply(null, bits.map(function (b) { return b.far; }));
+  bits.forEach(function (b) { b.wait = b.far / most * 0.5; });      // the nearest plate goes first
 
-  function findOpen() {
-    var hit = -1;
-    items.forEach(function (el, i) { if (el.matches(':hover')) hit = i; });
-    if (hit < 0) items.forEach(function (el, i) { if (el.querySelector(':focus-visible')) hit = i; });
-    return hit;
-  }
+  var pointer = [0, 0], eased = [0, 0], filled = 0, wanted = false, running = false, seen = true, last = 0, clock = 0, unit = 1;
 
-  function moveStrips(dt) {
-    open = findOpen();
-    var k = A.calm.matches ? 1 : 1 - Math.exp(-dt * 7.5), busy = false;
-    items.forEach(function (el, i) {
-      var goal = open === i ? 3 : 1;
-      var next = grow[i] + (goal - grow[i]) * k;
-      if (Math.abs(goal - next) < 0.002) next = goal;
-      if (next !== grow[i]) { grow[i] = next; el.style.flexGrow = next.toFixed(4); busy = true; }
+  function scrollFill() { return smooth((window.scrollY - 30) / (hero.offsetHeight * 0.30)); }
+  function px(v) { return (v * unit).toFixed(2) + 'px'; }
+
+  function draw(dt) {
+    var goal = Math.max(wanted ? 1 : 0, scrollFill());
+    filled += (goal - filled) * (1 - Math.exp(-dt * 3.4));
+    if (Math.abs(goal - filled) < 0.0008) filled = goal;
+    eased[0] += (pointer[0] - eased[0]) * (1 - Math.exp(-dt * 4));
+    eased[1] += (pointer[1] - eased[1]) * (1 - Math.exp(-dt * 4));
+    clock += dt;
+
+    /* the ship leans against the pointer. It never moves up, so the flame always reaches the board */
+    var sx = eased[0] * -7, sy = 5 + eased[1] * -5 + Math.sin(clock * 0.9) * 1.6, ship = 'translate(' + px(sx) + ',' + px(Math.max(0, sy)) + ')';
+    rocket.style.transform = whole.style.transform = flame.style.transform = ship;
+    light.style.transform = ship + ' scale(1.04)';      // a little larger, so its own edges stay off the page
+    sky[0].style.transform = 'translate(' + px(eased[0] * 5) + ',' + px(eased[1] * 3) + ')';
+    sky[1].style.transform = 'translate(' + px(eased[0] * 9) + ',' + px(eased[1] * 6) + ')';
+
+    /* the flame burns unevenly, and so does its light on the board */
+    var burn = 0.93 + 0.05 * Math.sin(clock * 11.3) + 0.035 * Math.sin(clock * 23.7 + 1.3) + 0.03 * Math.sin(clock * 5.1);
+    flame.style.opacity = clamp(burn).toFixed(3);
+    pad.style.setProperty('--glow', (0.55 + burn * 0.45).toFixed(3));
+
+    /* plates */
+    bits.forEach(function (b) {
+      var t = smooth((filled - b.wait) / 0.5), d = b.depth * (1 - t), drift = 1 - t;
+      var mx = b.end[0] * t + b.bend[0] * Math.sin(t * Math.PI) + (Math.sin(clock * 0.55 + b.phase) * 5 + eased[0] * -16 * d) * drift + sx * t;
+      var my = b.end[1] * t + b.bend[1] * Math.sin(t * Math.PI) + (Math.cos(clock * 0.47 + b.phase * 1.3) * 6 + eased[1] * -12 * d) * drift + sy * t;
+      b.el.style.transform = 'translate(' + px(mx) + ',' + px(my) + ') rotate(' + (Math.sin(clock * 0.4 + b.phase) * 5 * drift + b.spin * t).toFixed(2) + 'deg) scale(' + (1 - 0.45 * t).toFixed(3) + ')';
+      b.el.style.opacity = clamp((1 - t) * 6).toFixed(3);
     });
-    return busy;
+    var shut = smooth((filled - 0.62) / 0.36);
+    whole.style.opacity = shut.toFixed(3);
+    light.style.opacity = (1 - 0.86 * shut).toFixed(3);
+    notes.forEach(function (n) { n.style.opacity = clamp(1 - filled * 5).toFixed(3); });
   }
 
-  /* Without the live scenes, run a small loop only while something moves */
-  function run(now) {
-    var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+  /* A computer that cannot keep up gets a still picture that only moves when someone does something */
+  var counted = 0, spent = 0, lazy = false;
+  function frame(now) {
+    if (!running) return;
+    var gap = last ? now - last : 16, dt = Math.min(gap / 1000, 0.05);
     last = now;
-    if (engine && engine.running) { own = 0; last = 0; return; }
-    if (moveStrips(dt) || open >= 0) own = requestAnimationFrame(run); else { own = 0; last = 0; }
+    if (!lazy && ++counted > 10) { spent += Math.min(gap, 300); if (counted === 70) { lazy = spent / 60 > 42; counted = 0; spent = 0; } }
+    draw(dt);
+    if (lazy && Math.abs(Math.max(wanted ? 1 : 0, scrollFill()) - filled) < 0.001) { running = false; return; }
+    requestAnimationFrame(frame);
   }
-  function wake() { if (!own && !(engine && engine.running) && box.classList.contains('is-driven')) own = requestAnimationFrame(run); }
-
-  function setDriven() {
-    var on = mouse.matches && !A.calm.matches;
-    box.classList.toggle('is-driven', on);
-    if (!on) items.forEach(function (el, i) { el.style.flexGrow = ''; grow[i] = 1; });
+  function go() {
+    var on = seen && !document.hidden && !calm.matches;
+    launch.classList.toggle('is-flying', on);
+    if (on && !running) { running = true; last = 0; requestAnimationFrame(frame); }
+    if (!on) running = false;
+    if (calm.matches) rest();
   }
-  setDriven();
-  mouse.addEventListener('change', setDriven);
-  A.calm.addEventListener('change', setDriven);
-  ['pointerover', 'pointerleave', 'focusin', 'focusout'].forEach(function (e) { box.addEventListener(e, wake); });
+  /* Reduced motion: the picture as it was drawn */
+  function rest() {
+    [rocket, whole, light, flame].concat(sky, notes, bits.map(function (b) { return b.el; })).forEach(function (el) { el.style.transform = el.style.opacity = ''; });
+    pad.style.removeProperty('--glow');
+  }
+  function size() { unit = launch.offsetWidth / 1440; }
+  size();
+  window.addEventListener('resize', size);
+  document.addEventListener('visibilitychange', go);
+  calm.addEventListener('change', go);
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; go(); }).observe(launch); else go();
 
-  /* The strips rise once. Then their covers go, so turning a tablet or resizing never replays it */
-  var covers = [].slice.call(box.querySelectorAll('.rise'));
-  function uncover() { covers.forEach(function (el) { el.remove(); }); }
-  if (getComputedStyle(covers[0]).display === 'none') uncover();
-  else covers[covers.length - 1].addEventListener('animationend', uncover);
-
-  /* The pointer leans the open drawing slightly, like looking through a window */
-  var lean = [0, 0];
-  box.addEventListener('pointermove', function (e) {
+  window.addEventListener('scroll', function () { if (lazy && !running) go(); }, { passive: true });
+  window.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
-    var r = box.getBoundingClientRect();
+    pointer[0] = e.clientX / window.innerWidth * 2 - 1;
+    pointer[1] = e.clientY / window.innerHeight * 2 - 1;
+  }, { passive: true });
+  [].forEach.call(document.querySelectorAll('[data-fill]'), function (b) {
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { wanted = true; go(); } });
+    b.addEventListener('pointerleave', function () { wanted = false; go(); });
+    b.addEventListener('focus', function () { if (b.matches(':focus-visible')) { wanted = true; go(); } });
+    b.addEventListener('blur', function () { wanted = false; go(); });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Scroll: the climbing line, the airplane                             */
+  /* ------------------------------------------------------------------ */
+
+  var climb = document.querySelector('.climb'), steps = [].slice.call(climb.querySelectorAll('li')), stairs = climb.querySelector('svg');
+  var track = stairs.querySelector('.track'), drawn = stairs.querySelector('.drawn'), tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), long = 0;
+  var day = document.querySelector('.day'), plane = day.querySelector('.day__plane'), queued = false;
+  tip.setAttribute('r', '3.5');
+  stairs.appendChild(tip);
+
+  /* The line comes in from the left edge of the page, climbs the three boxes and leaves on the right */
+  function stair() {
+    var c = climb.getBoundingClientRect(), b = steps.map(function (li) { return li.getBoundingClientRect(); }), d = 'M' + (-c.left);
+    b.forEach(function (r, i) { d += (i ? 'H' + (r.left - c.left + 0.5) + 'V' : ' ') + (r.top - c.top + 0.5); });
+    d += 'H' + (window.innerWidth - c.left);
+    track.setAttribute('d', d);
+    drawn.setAttribute('d', d);
+    long = drawn.getTotalLength();
+  }
+
+  function measure() {
+    queued = false;
+    var view = window.innerHeight, r = climb.getBoundingClientRect(), d = day.getBoundingClientRect(), wide = window.innerWidth >= 900;
+    if (wide) {
+      var t = calm.matches ? 1 : clamp((view * 0.80 - r.top) / (r.height + view * 0.06)), at = drawn.getPointAtLength(long * t);
+      drawn.style.strokeDasharray = (long * t).toFixed(1) + ' ' + (long + 10).toFixed(1);
+      tip.setAttribute('cx', at.x);
+      tip.setAttribute('cy', at.y);
+      tip.style.opacity = t > 0 && t < 1 ? 1 : 0;
+    }
+    /* comes in from the lower left along its own nose, and is level with the words when they are */
+    var p = calm.matches || d.bottom < 0 || d.top > view ? 0 : (d.top + d.height / 2 - view / 2) / (view + d.height) * 2;
+    plane.style.transform = 'translate(' + (p * -16).toFixed(2) + '%,' + (p * 5).toFixed(2) + '%)';
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(measure); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', function () { stair(); queue(); });
+  window.addEventListener('load', function () { stair(); queue(); });
+  stair();
+  measure();
+
+  /* ------------------------------------------------------------------ */
+  /* Competitions: the wire drawings turn, and get their skins when you   */
+  /* point at one                                                        */
+  /* ------------------------------------------------------------------ */
+
+  var row = document.querySelector('.kinds__row'), items = [].slice.call(row.querySelectorAll('.kind')), lean = [0, 0];
+  function open(el) { return el.matches(':hover') || !!el.querySelector(':focus-visible'); }
+  row.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var r = row.getBoundingClientRect();
     lean[0] = (e.clientX - r.left) / r.width * 2 - 1;
     lean[1] = (e.clientY - r.top) / r.height * 2 - 1;
   });
 
-  /* ------------------------------------------------------------------ */
-  /* Flight path: where you are on the page                              */
-  /* ------------------------------------------------------------------ */
-
-  var path = document.querySelector('.path');
-  var stops = [].slice.call(path.querySelectorAll('a'));
-  var parts = stops.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-
-  function flightPath(y, view) {
-    var top = 90, max = document.documentElement.scrollHeight - view;
-    var marks = parts.map(function (p, i) { return i ? Math.min(p.getBoundingClientRect().top + y - top, max - 4) : 0; });
-    var i = 0;
-    while (i < marks.length - 1 && y >= marks[i + 1] - 2) i++;
-    var from = marks[i], to = i < marks.length - 1 ? marks[i + 1] : max;
-    var at = 0.1 + 0.2 * i + (to > from ? clamp((y - from) / (to - from)) * (i < marks.length - 1 ? 0.2 : 0.1) : 0);
-    path.style.setProperty('--p', at.toFixed(4));
-    stops.forEach(function (a, n) {
-      a.classList.toggle('is-past', n <= i);
-      if (n === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* The line in "How it works" draws itself as you scroll               */
-  /* ------------------------------------------------------------------ */
-
-  var climb = document.querySelector('.climb');
-  var steps = [].slice.call(climb.querySelectorAll('li'));
-  var reach = [0.02, 0.385, 0.755];      // where along the line each step sits
-
-  function climbLine(view) {
-    var r = climb.getBoundingClientRect();
-    if (window.innerWidth >= 900) {
-      var t = A.calm.matches ? 1 : clamp((view * 0.86 - r.top) / (r.height + view * 0.12));
-      climb.style.setProperty('--t', t.toFixed(4));
-      steps.forEach(function (li, i) { li.classList.toggle('is-on', t >= reach[i]); });
-    } else {
-      steps.forEach(function (li) {
-        var b = li.getBoundingClientRect(), t = A.calm.matches ? 1 : clamp((view * 0.66 - b.top) / b.height);
-        li.style.setProperty('--t', t.toFixed(4));
-        li.classList.toggle('is-on', A.calm.matches || b.top < view * 0.7);
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Scroll                                                              */
-  /* ------------------------------------------------------------------ */
-
-  var join = document.querySelector('.join__scene'), lift = 0, queued = false;
-  var beside = window.matchMedia('(min-width: 900px)');   // rocket next to the text, free to leave through the top
-
-  function measure() {
-    queued = false;
-    var y = window.scrollY, view = window.innerHeight, r = join.getBoundingClientRect();
-    if (window.innerWidth >= 1024) flightPath(y, view);
-    climbLine(view);
-    lift = clamp((view - r.top) / (view * 0.55 + r.height * 0.6));
-  }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(measure); } }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  measure();
-
-  /* ------------------------------------------------------------------ */
-  /* Live scenes: strips first, lift-off when it comes into view          */
-  /* ------------------------------------------------------------------ */
-
-  A.scenes().then(function (e) {
+  A.scenes().then(function (engine) {
     var S = window.ASTRO_SCENES, made = [];
-
+    engine.time = 1;      // the moment shown in the still drawings, so the change cannot be seen
     /* Build one drawing at a time, with a pause between, so the page stays responsive */
-    function build(list) {
-      return list.reduce(function (wait, job) {
-        return wait.then(function () {
-          return new Promise(function (next) { setTimeout(function () { made.push(new S.Drawing(job[0], job[1])); next(); }, 30); });
-        });
-      }, Promise.resolve());
-    }
-
-    return build(items.map(function (el) { return [el.dataset.kind]; })).then(function () {
-      engine = e;
-      var stage = e.add(box, items.map(function (el, i) {
-        return {
-          el: el,
-          drawing: made[i],
-          lean: lean,
-          active: function () { return open === i ? 1 : 0; },
-          dim: function () { return open < 0 || open === i ? 1 : 0.55; }
-        };
+    return items.reduce(function (wait, el) {
+      return wait.then(function () {
+        return new Promise(function (next) { setTimeout(function () { made.push(new S.Drawing(el.dataset.kind, { zoom: el.dataset.kind === 'aero' ? 0.66 : 1, foot: true })); next(); }, 30); });
+      });
+    }, Promise.resolve()).then(function () {
+      engine.add(row, items.map(function (el, i) {
+        return { el: el.querySelector('.kind__art'), drawing: made[i], lean: lean, active: function () { return open(el) ? 1 : 0; } };
       }));
-      stage.before = function (dt) { if (box.classList.contains('is-driven')) moveStrips(dt); else open = findOpen(); };
-      e.onStop = function () { engine = null; };
-      return build([['rocket', { shift: [0.06, 0.13] }]]);
-    }).then(function () {
-      var rocket = made[4];
-      rocket.eye.set(14, 3.2, 47);
-      rocket.target.set(0.4, 8.2, 0);
-      var pad = e.add(join, [{
-        el: join, drawing: rocket, warm: false,
-        active: function () { return 1; },
-        before: function (d, dt) {
-          var goal = 0.6 + Math.pow(lift, 1.5) * (beside.matches ? 10.5 : 1.7);
-          d.model.lift += (goal - d.model.lift) * (1 - Math.exp(-dt * 3.2));
-        }
-      }]);
-      /* The still shows a later moment than the first live frame, so it goes before anyone sees both */
-      pad.seen = true;
-      join.classList.add('is-live');
     });
   }).catch(function () {});
 })();

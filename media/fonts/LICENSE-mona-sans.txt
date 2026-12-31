@@ -1,10 +1,8 @@
-Fonts on this site, all under the SIL Open Font License 1.1
-
-B612 and B612 Mono: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
+Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

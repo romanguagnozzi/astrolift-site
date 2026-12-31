@@ -46,7 +46,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
   function card(t, id) {
-    var c = DATA.competitions[id], open = !t, box = el('li', 'card ' + (open ? 'card--open g-ink' : 'g-paper'));
+    var c = DATA.competitions[id], open = !t, box = el('li', 'card box' + (open ? ' card--open' : ''));
     var pic = el('div', 'card__pic'), img = el('img');
     img.src = 'media/scenes/' + c.art + '-wide.svg';
     img.alt = '';
@@ -66,7 +66,7 @@
       list.appendChild(li);
     });
     body.appendChild(list);
-    var a = el('a', 'btn btn--small ' + (open ? '' : 'btn--quiet'), open ? 'Join the waitlist' : t.sample ? 'See the sample page' : 'See the team page');
+    var a = el('a', 'btn btn--small' + (open ? '' : ' btn--line'), open ? 'Join the waitlist' : t.sample ? 'See the sample page' : 'See the team page');
     a.href = open ? WAITLIST : t.page || 'teams.html';
     a.appendChild(el('span', 'vh', open ? ' to put your ' + c.name + ' team here' : ', ' + t.team));
     body.appendChild(a);
@@ -130,9 +130,5 @@
   window.addEventListener('popstate', function () { state = read(); draw(); });
   small.addEventListener('change', function () { if (!state.view) draw(true); });
 
-  if (view() === 'cards') { draw(true); } else {
-    boardEl.hidden = false;
-    cards.hidden = true;
-    window.AstroBoard.ready().then(function () { draw(); });
-  }
+  draw();
 })();
