@@ -49,8 +49,10 @@
   --top: 64px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* one design pixel of the rocket picture, which was drawn 1440 wide */
-  --u: clamp(0.66px, min(100vw / 1440, (100svh + 90px) / 1040), 1.5px);
+  --tall: 100vh;
+  --u: clamp(0.66px, min(100vw / 1440, (var(--tall) + 90px) / 1040), 1.5px);
 }
+@supports (height: 100svh) { :root { --tall: 100svh; } }
 @media (min-width: 1024px) { :root { --top: 88px; } }
 @media (max-width: 1023px) { :root { --u: min(100vw / 740, 0.86px); } }
 
@@ -222,7 +224,7 @@ h2 + p { margin-top: 20px; }
 
 /* Space. Everything here is drawn in design pixels (--u), so the pieces of the picture always line up.
    No layer between .orbit and the pictures may get a z-index, opacity or transform: the light is added to what is behind it */
-.orbit { position: relative; overflow: clip; isolation: isolate; }
+.orbit { position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
 .gas { position: absolute; z-index: 0; inset: 0; pointer-events: none; }
 .gas img { position: absolute; right: calc(-12 * var(--u)); top: calc(-8 * var(--u)); width: calc(2400 * var(--u)); height: calc(1440 * var(--u)); max-width: none; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 
@@ -247,7 +249,8 @@ h2 + p { margin-top: 20px; }
   .hero .say { position: absolute; left: var(--gutter); top: calc(236 * var(--u)); width: calc(600 * var(--u)); }
   .hero h1 { font-size: calc(44 * var(--u)); line-height: 1.42; letter-spacing: 0.135em; }
   .hero .lead, .day .lead { font-size: max(1rem, 18 * var(--u)); line-height: 1.56; }
-  .hero .btn { min-height: max(48px, 54 * var(--u)); padding-inline: max(17px, 28 * var(--u)); }
+  .hero .actions { gap: 14px max(12px, 20 * var(--u)); }
+  .hero .btn { min-height: max(48px, 54 * var(--u)); padding-inline: max(16px, 28 * var(--u)); font-size: clamp(1rem, 18 * var(--u), 1.1875rem); }
 }
 /* Tablets and phones: the words, then the rocket, then the board its flame lands on */
 @media (max-width: 1023px) {
@@ -312,7 +315,7 @@ h2 + p { margin-top: 20px; }
 }
 
 /* How it works: three boxes that climb, and the line they climb along */
-.how { padding-block: var(--band); overflow: clip; background: linear-gradient(var(--deep), var(--teal) 34%, var(--teal)); }
+.how { padding-block: var(--band); overflow: hidden; overflow: clip; background: linear-gradient(var(--deep), var(--teal) 34%, var(--teal)); }
 .climb { position: relative; margin-top: 40px; }
 .climb li { position: relative; padding: clamp(24px, 2.4vw, 36px); background: #0F4F51; }
 .climb h3 { font-weight: 300; font-stretch: 122%; font-size: clamp(1.5rem, 2vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; }
@@ -366,7 +369,7 @@ h2 + p { margin-top: 20px; }
 }
 
 /* Down into daylight */
-.day { position: relative; overflow: clip; min-height: clamp(640px, 100svh, 1080px); display: grid; align-items: center; }
+.day { position: relative; overflow: hidden; overflow: clip; min-height: clamp(640px, var(--tall), 1080px); display: grid; align-items: center; }
 .day__sky { position: absolute; inset: 0; }
 .day__sky img { position: absolute; left: 0; top: 13%; width: 100%; height: 87%; object-fit: cover; object-position: 100% 0; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
 .day__sky::before { content: ""; position: absolute; inset: 0 0 auto; height: 24%; background: linear-gradient(var(--teal), rgb(17 100 102 / 0.62) 24%, rgb(17 100 102 / 0.24) 58%, rgb(17 100 102 / 0)); }
@@ -407,7 +410,7 @@ h2 + p { margin-top: 20px; }
 .mark--team { background: var(--peach); color: var(--graphite); }
 
 /* The finished rocket on its pad. The sky starts in the peach of the section above, the ground ends in the footer */
-.join { position: relative; overflow: clip; }
+.join { position: relative; overflow: hidden; overflow: clip; }
 .join__pic { position: absolute; inset: 0; }
 .join__pic::after { content: ""; position: absolute; inset: auto 0 0; height: 9%; background: linear-gradient(rgb(11 22 21 / 0), var(--space) 92%); }
 .join__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
@@ -484,7 +487,7 @@ h2 + p { margin-top: 20px; }
 /* 8 Teams page: controls and cards ------------------------------------------- */
 
 /* The same sky as the homepage, behind the whole page */
-.teams { position: relative; overflow: clip; isolation: isolate; }
+.teams { position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
 .teams > * { position: relative; }
 .teams > .gas { position: absolute; bottom: auto; height: calc(1440 * var(--u)); }
 .finder { padding: calc(var(--top) + clamp(36px, 4.4vw, 76px)) 0 28px; background: none; }
@@ -625,14 +628,14 @@ h2 + p { margin-top: 20px; }
 /* 10 Text pages --------------------------------------------------------------- */
 
 /* A page that opens with a picture and the two boxes */
-.page-top { position: relative; display: grid; align-items: center; padding: calc(var(--top) + clamp(56px, 6vw, 96px)) 0 clamp(72px, 8vw, 128px); overflow: clip; isolation: isolate; }
+.page-top { position: relative; display: grid; align-items: center; padding: calc(var(--top) + clamp(56px, 6vw, 96px)) 0 clamp(72px, 8vw, 128px); overflow: hidden; overflow: clip; isolation: isolate; }
 .page-top__pic { position: absolute; z-index: -1; inset: 0; }
 .page-top__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; }
 .page-top__pic::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(9 28 28 / 0.55), rgb(9 28 28 / 0)); }
 .page-top > .gas { z-index: -1; }
 .page-top .say { width: min(100%, max(600px, 600 * var(--s))); }
 .page-top .say > h1 { padding-right: calc(66 * var(--s)); }
-.page-top--tall { min-height: clamp(620px, 100svh, 1080px); }
+.page-top--tall { min-height: max(620px, var(--tall)); }
 /* Where the picture reaches under the words, it steps back */
 @media (min-width: 900px) and (max-width: 1360px) { .page-top__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--deep) 86%, transparent) 42%, rgb(13 44 44 / 0) 74%); } }
 @media (max-width: 1023px) { .page-top .say { width: auto; max-width: 600px; margin-inline: 8px; } .page-top .say > h1 { padding-right: 34px; } }
@@ -682,10 +685,10 @@ h2 + p { margin-top: 20px; }
 .plain .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 24px; }
 
 /* The page that is not there: loose plates, no rocket */
-.lost { min-height: max(620px, 100svh); }
+.lost { min-height: max(620px, var(--tall)); }
 .lost .bits, .join-top .bits { position: absolute; z-index: -1; right: 0; top: 0; width: calc(1440 * var(--u)); height: calc(1040 * var(--u)); pointer-events: none; }
 .lost .bits { --u: clamp(0.7px, 100vw / 1040, 1.9px); }
-@media (max-width: 899px) { .lost { align-items: start; } .lost .bits { right: -8vw; top: 52svh; } .join-top .bits { display: none; } }
+@media (max-width: 899px) { .lost { align-items: start; } .lost .bits { right: -8vw; top: calc(var(--tall) * 0.52); } .join-top .bits { display: none; } }
 
 /* Waitlist form */
 .join-top { padding-bottom: clamp(56px, 6vw, 96px); }
