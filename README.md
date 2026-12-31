@@ -47,16 +47,16 @@ The top bar and footer are repeated in every page, so a change to a menu link ha
 
 ## Colors
 
-Training airplanes are painted yellow so everyone can see that a student is flying. That is the whole system:
+Orange is the high-visibility color test and training aircraft wear. It marks students and their teams. That is the whole system:
 
 | Color | Where it goes |
 |---|---|
-| Yellow `#F5AE0D` | Students and their teams: the hero, the teams side, the painted wings, open spots on the board, the main button on blue |
+| Orange `#F08A5D` | Students and their teams: the hero, the teams side, the painted wings, open spots on the board, the main button on blue |
 | Blue `#1F4E79` | Companies and structure: sponsor pages, the background of the drawings, the main button on light ground |
 | Ink `#0E2036` | Text, the launch board, the footer. There is no black or gray on the site, only this blue made darker or lighter |
 | Sky `#CFE0EE`, paper `#F6F9FC` | Quiet sections and reading backgrounds |
 
-Every section has one ground class: `g-yellow`, `g-blue`, `g-ink`, `g-sky` or `g-paper`. Buttons, small text and focus rings take the right color from it. Text on yellow is always ink, never white.
+Every section has one ground class: `g-orange`, `g-blue`, `g-ink`, `g-sky` or `g-paper`. Buttons, small text and focus rings take the right color from it. Text on orange is always ink, never white.
 
 ## Good to know
 

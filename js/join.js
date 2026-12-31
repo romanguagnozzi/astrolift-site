@@ -9,12 +9,12 @@
   var kinds = [].slice.call(form.querySelectorAll('input[name="kind"]'));
   var busy = false;
 
-  /* Yellow for students, blue for companies, like the rest of the site */
+  /* Orange for students, blue for companies, like the rest of the site */
   function show() {
     var on = kinds.filter(function (k) { return k.checked; })[0], kind = on ? on.value : '';
     var blue = kind === 'company';
-    page.classList.toggle('g-blue', blue); page.classList.toggle('g-yellow', !blue);
-    bar.classList.toggle('top--blue', blue); bar.classList.toggle('top--yellow', !blue);
+    page.classList.toggle('g-blue', blue); page.classList.toggle('g-orange', !blue);
+    bar.classList.toggle('top--blue', blue); bar.classList.toggle('top--orange', !blue);
     parts.forEach(function (p) {
       var mine = p.dataset.for === kind || (p.dataset.for === 'any' && !!kind);
       p.hidden = !mine;

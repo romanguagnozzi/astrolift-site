@@ -14,7 +14,7 @@
   var DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-/&.,\'\u2014';
   var KEYS = ['comp', 'team', 'school', 'needs', 'status'];
   var ROW_TIME = 600, BOARD_TIME = 1200;      // a row settles in 0.6 s, the whole board in 1.2 s
-  var COLORS = { white: '#FFFFFF', sky: '#CFE0EE', yellow: '#F5AE0D' };
+  var COLORS = { white: '#FFFFFF', sky: '#CFE0EE', orange: '#F08A5D' };
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function fit(text, n) {
@@ -130,7 +130,7 @@
     return { x: b.left - this.origin.left, y: b.top - this.origin.top, n: Math.round(b.width / this.tw) };
   };
 
-  function tone(row, c) { return c < 2 ? 'white' : c === 4 && row.entry && row.entry.open ? 'yellow' : 'sky'; }
+  function tone(row, c) { return c < 2 ? 'white' : c === 4 && row.entry && row.entry.open ? 'orange' : 'sky'; }
 
   /* The run of letters between two characters, like a real drum: short, always forward */
   function run(a, b, most) {

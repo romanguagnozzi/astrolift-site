@@ -6,10 +6,10 @@
 
   How a frame is made:
     1. solids are drawn into a depth texture, so we know what is in front, and the
-       parts covered in yellow are marked in the same pass
-    2. the yellow is laid down flat, in a lit and a shaded tone
+       parts covered in orange are marked in the same pass
+    2. the orange is laid down flat, in a lit and a shaded tone
     3. every line becomes a soft-edged strip, dimmed where a solid hides it: pale on
-       the blue background, dark where it crosses the yellow
+       the blue background, dark where it crosses the orange
 */
 (function (root) {
   'use strict';
@@ -17,8 +17,8 @@
   var T = root.THREE;
   var LINES = [0.812, 0.878, 0.933];   // #CFE0EE
   var WARM = [1, 1, 1];                // lines of the scene being pointed at
-  var LIT = [0.961, 0.682, 0.051];     // #F5AE0D
-  var SHADE = [0.827, 0.541, 0.000];   // #D38A00
+  var LIT = [0.961, 0.682, 0.051];     // #F08A5D
+  var SHADE = [0.827, 0.541, 0.000];   // #CD6030
   var INK = [0.055, 0.125, 0.212];     // #0E2036
   var SOLID = 1, LINE = 2, FILL = 3;
 
@@ -72,11 +72,11 @@
     'uniform sampler2D uCover;',
     'varying vec2 vP, vVis;',
     'varying vec4 vAB, vPath, vPen, vFlow;',
-    'float yellow(vec2 o) { return texture2D(uCover, (gl_FragCoord.xy + o * uPx) / uCanvas).x; }',
+    'float orange(vec2 o) { return texture2D(uCover, (gl_FragCoord.xy + o * uPx) / uCanvas).x; }',
     'void main() {',
     '  vec2 cover = texture2D(uCover, gl_FragCoord.xy / uCanvas).xy;',
     '  if (uPass > 0.5) { if (cover.x < 0.5) discard; }',
-    '  else if (max(max(yellow(vec2(1.3, 0.0)), yellow(vec2(-1.3, 0.0))), max(yellow(vec2(0.0, 1.3)), yellow(vec2(0.0, -1.3)))) > 0.5) discard;',
+    '  else if (max(max(orange(vec2(1.3, 0.0)), orange(vec2(-1.3, 0.0))), max(orange(vec2(0.0, 1.3)), orange(vec2(0.0, -1.3)))) > 0.5) discard;',
     '  vec2 ab = vAB.zw - vAB.xy;',
     '  float s = clamp(dot(vP - vAB.xy, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);',
     '  float d = distance(vP, vAB.xy + ab * s) / uPx;',
@@ -92,7 +92,7 @@
     '}'
   ].join('\n');
 
-  /* Marks what is covered in yellow, and whether it faces the light */
+  /* Marks what is covered in orange, and whether it faces the light */
   var MARK_VERT = [
     'varying vec3 vN, vV;',
     'void main() {',
@@ -320,7 +320,7 @@
     }
   };
 
-  /* 0: pale lines on the background, brightest wins. 1: dark lines on yellow, darkest wins */
+  /* 0: pale lines on the background, brightest wins. 1: dark lines on orange, darkest wins */
   Drawing.prototype.pass = function (n) {
     this.shared.uPass.value = n;
     this.inks.forEach(function (m) { m.blendEquation = n ? T.MinEquation : T.MaxEquation; });

@@ -29,7 +29,7 @@ function render(name, o) {
 
   /* 1. depth map of the solids */
   const depth = new Float32Array(bw * bh);          // stores 1 / distance, 0 = nothing there
-  const cover = new Uint8Array(bw * bh);            // 1 = yellow in shade, 2 = yellow in light
+  const cover = new Uint8Array(bw * bh);            // 1 = orange in shade, 2 = orange in light
   const sun = new THREE.Vector3(...ASTRO_SCENES.SUN).transformDirection(view).normalize();
   d.model.parts.forEach(part => {
     mv.multiplyMatrices(view, part.node.matrixWorld);
@@ -130,9 +130,9 @@ function render(name, o) {
 
   /* 3. write it out */
   const f1 = n => String(Math.round(n * 10) / 10).replace(/^(-?)0\./, '$1.');
-  /* The yellow: the whole covered area in the shaded tone, then the lit part on top */
+  /* The orange: the whole covered area in the shaded tone, then the lit part on top */
   let body = '';
-  [[1, '#D38A00'], [2, '#F5AE0D']].forEach(t => {
+  [[1, '#CD6030'], [2, '#F08A5D']].forEach(t => {
     const d = regions(cover, bw, bh, t[0]).map(loop => {
       const all = loop.map(q => [q[0] / S, q[1] / S]), m = all.length >> 1;
       const p = simplify(all.slice(0, m + 1), 0.3).concat(simplify(all.slice(m), 0.3).slice(1));
