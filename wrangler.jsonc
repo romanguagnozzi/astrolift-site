@@ -1,9 +1,13 @@
 // How Cloudflare serves this site. "name" must match the project name in the Cloudflare dashboard.
+// Every page is a plain file. Only /api/ runs code: worker/index.js, which receives the waitlist form.
 {
   "name": "astrolift",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }

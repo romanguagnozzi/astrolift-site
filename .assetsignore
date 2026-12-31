@@ -6,6 +6,7 @@
 node_modules
 dist
 tools
+worker
 README.md
 amplify.yml
 package.json
