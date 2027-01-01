@@ -5,7 +5,7 @@
    2 Colors, sizes    7 Launch board
    3 Base             8 Teams page: controls and cards
    4 Parts            9 Profile pages (team, sponsor)
-   5 Top bar, menu,  10 Text pages (sponsors, about, join, privacy, 404)
+   5 Top bar, menu,  10 Text pages (about, join, privacy, 404), sponsors page
      footer          11 Reduced motion, print
 
   The idea: the homepage starts in space and comes down to the ground. The rocket is
@@ -639,13 +639,15 @@ h2 + p { margin-top: 20px; }
 .page-top .say { width: min(100%, max(600px, 600 * var(--s))); }
 .page-top .say > h1 { padding-right: calc(66 * var(--s)); }
 .page-top--tall { min-height: max(620px, var(--tall)); }
+/* the picture runs out into the color of the section below */
+.page-top--tall .page-top__pic { -webkit-mask-image: linear-gradient(#000 70%, transparent 99%); mask-image: linear-gradient(#000 70%, transparent 99%); }
 /* Where the picture reaches under the words, it steps back */
 @media (min-width: 900px) and (max-width: 1360px) { .page-top__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--deep) 86%, transparent) 42%, rgb(13 44 44 / 0) 74%); } }
 @media (max-width: 1023px) { .page-top .say { width: auto; max-width: 600px; margin-inline: 8px; } .page-top .say > h1 { padding-right: 34px; } }
 @media (max-width: 899px) {
   .page-top { padding-block: calc(var(--top) + 46px) 64px; }
   .page-top--tall { min-height: 0; padding-bottom: 94vw; align-items: start; }
-  .page-top--tall .page-top__pic { top: auto; height: 108vw; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  .page-top--tall .page-top__pic { top: auto; height: 108vw; -webkit-mask-image: linear-gradient(transparent, #000 34% 74%, transparent 99%); mask-image: linear-gradient(transparent, #000 34% 74%, transparent 99%); }
   .page-top--tall .page-top__pic img { object-position: 82% 0; }
 }
 
@@ -653,27 +655,145 @@ h2 + p { margin-top: 20px; }
 .split { display: grid; gap: 36px clamp(48px, 8vw, 128px); }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .split > :first-child { position: sticky; top: calc(var(--top) + 32px); align-self: start; } }
 
-.reasons { border-bottom: 1px solid var(--line); }
-.reasons li { padding: clamp(24px, 2.4vw, 36px) 0; border-top: 1px solid var(--line); }
-.reasons h3, .flow h3 { font-weight: 300; font-stretch: 122%; font-size: clamp(1.375rem, 1.8vw, 1.75rem); line-height: 1.25; }
-.reasons p { margin-top: 10px; max-width: 36em; }
-.flow.lead li::after { top: 11px; }
+.flow h3 { font-weight: 300; font-stretch: 122%; font-size: clamp(1.375rem, 1.8vw, 1.75rem); line-height: 1.25; }
 
-.offer { display: grid; margin-top: clamp(32px, 3.6vw, 56px); }
-.offer li { position: relative; display: grid; align-content: start; gap: 12px; padding: clamp(26px, 2.6vw, 40px); border: 1px solid var(--line); background: rgb(13 60 61 / 0.5); }
-.offer strong { font-weight: 300; font-stretch: 125%; font-size: clamp(1.5rem, 2.2vw, 2.125rem); line-height: 1.2; }
-.offer p { color: var(--soft); }
+/* Sponsors page. The hero, the climbing boxes and the money route are the homepage's own */
+
+/* What teams need: the air that leaves the wing lands on the top edge of the board */
+.wants { position: relative; padding: 0 var(--gutter); background: linear-gradient(var(--teal), var(--deep) 340px); }
+.wake { position: relative; height: clamp(110px, 13.5vw, 230px); }
+.wake svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--mint); -webkit-mask-image: linear-gradient(transparent, #000 62%); mask-image: linear-gradient(transparent, #000 62%); }
+.wake path { stroke-width: 1.4; stroke-opacity: var(--o); vector-effect: non-scaling-stroke; }
+.wake i { position: absolute; bottom: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #FFF6EC; box-shadow: 0 0 14px 4px rgb(255 203 154 / 0.75); }
+.panel--air::before { background: linear-gradient(90deg, var(--edge) 22%, rgb(255 203 154 / 0.85) 42%, #FFF6EC 60%, rgb(255 203 154 / 0.85) 78%, var(--edge) 94%) 0 0 / 100% 1px no-repeat, radial-gradient(46% 120px at 59% 0, rgb(255 203 154 / 0.2), rgb(217 176 140 / 0.07) 52%, transparent 76%); }
+.wants__pick { padding: 0 clamp(18px, 1.8vw, 28px) 20px; }
+.wants__pick .choices button[aria-pressed="false"] { background: rgb(9 20 19 / 0.34); }
+.wants .board__rows { min-height: 378px; }      /* seven rows, so the page keeps still when a filter shows fewer */
+.wants .cell--comp { color: var(--peach); }
+.wants .row:has(.row__link) .cell--team { font-size: 1.125rem; }
+@media (max-width: 899px) { .wants .board__rows { min-height: 0; } }
+@media (max-width: 640px) { .wants .row:nth-child(n + 5) { display: none; } .wake i:nth-of-type(even) { display: none; } }
+
+/* What you can offer: three boxes, three pictures */
+.gives { padding-block: var(--band); background: linear-gradient(var(--deep), var(--deep)); }
+.gives__top { display: grid; gap: 16px clamp(40px, 6vw, 112px); align-items: end; }
+.gives__top h2 + p { margin: 0; color: var(--soft); }
+.gives__row { display: grid; margin-top: clamp(32px, 4vw, 60px); }
+.give { position: relative; background: #0F3233; }
+.give a { display: grid; align-content: start; height: 100%; text-decoration: none; }
+.give a:focus-visible { outline-offset: -4px; }
+.give__art { position: relative; overflow: hidden; }
+.give__art img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); -webkit-mask-image: linear-gradient(#000 74%, transparent 99%); mask-image: linear-gradient(#000 74%, transparent 99%); }
+.give__txt { position: relative; display: grid; align-content: start; }
+.give strong { font-weight: 300; font-stretch: 125%; font-size: clamp(1.625rem, 2.5vw, 2.625rem); line-height: 1.15; }
+.give__txt > span { margin-top: 10px; max-width: 25em; color: var(--soft); line-height: 1.5; }
+.give b { margin-top: 18px; font-weight: 600; font-size: var(--t-small); color: var(--peach); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.36em; text-decoration-color: rgb(255 203 154 / 0.5); }
+@media (hover: hover) { .give:hover { border-color: rgb(209 232 226 / 0.75); } .give:hover img { transform: scale(1.035); } .give:hover b { text-decoration-color: currentColor; } }
 @media (min-width: 900px) {
-  .offer { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 56px; }
-  .offer li { min-height: 220px; }
-  .offer li + li { margin-left: -17px; }
-  .offer li:nth-child(2) { transform: translateY(28px); }
-  .offer li:nth-child(3) { transform: translateY(56px); }
+  .gives__top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .gives__row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 56px; }
+  .give { transition: border-color 0.3s; }
+  .give + .give { margin-left: -17px; }
+  .give:nth-child(2) { transform: translateY(56px); }
+  .give__art { height: clamp(250px, 28.4vw, 640px); }
+  .give__txt { margin-top: -18px; padding: 0 clamp(22px, 2.2vw, 40px) clamp(26px, 2.6vw, 42px); }
 }
-@media (max-width: 899px) { .offer li + li { margin-top: -1px; } }
+@media (max-width: 899px) {
+  .give + .give { margin-top: -1px; }
+  .give:nth-child(even) { margin-inline: 8px -8px; }
+  .give:nth-child(odd) { margin-inline: -8px 8px; }
+  .give__art { height: 74vw; }
+  .give__txt { margin-top: -14px; padding: 0 20px 28px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .give a { grid-template-columns: 46% minmax(0, 1fr); align-items: center; }
+  .give__art { height: auto; aspect-ratio: 1200 / 1105; }
+  .give__art img { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 99%); mask-image: linear-gradient(90deg, #000 80%, transparent 99%); }
+  .give__txt { margin: 0; padding: 24px 32px 24px 20px; }
+}
 
-.look { display: grid; gap: 48px clamp(40px, 6vw, 96px); align-items: center; }
-@media (min-width: 900px) { .look { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+/* You see what your gift buys. The pieces were drawn on one 1100 by 980 sheet, so they line up at any size */
+.buys { position: relative; overflow: clip; }      /* clip, not hidden: hidden would stop the section from staying on the screen */
+.buys .day__sky { overflow: hidden; }
+.buys__in { position: relative; display: grid; align-items: center; }
+.buys .wrap { position: relative; width: 100%; z-index: 1; }
+.kit { --k: min(100vw / 1440 * 0.80, var(--tall) / 980 * 0.96); pointer-events: none; }
+.kit__in { position: relative; width: calc(1100 * var(--k)); height: calc(980 * var(--k)); }
+.kit img { position: absolute; left: calc(var(--x) * var(--k)); top: calc(var(--y) * var(--k)); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); max-width: none; }
+.kit .kit__whole { opacity: 0; }
+/* what the pieces are made of */
+.tip { position: absolute; top: calc(var(--y) * var(--k)); transform: translateY(-50%); color: var(--graphite); font-weight: 600; font-stretch: 106%; font-size: clamp(0.75rem, 18.5 * var(--k), 1.25rem); line-height: 1; white-space: nowrap; }
+.tip--l { right: calc((1100 - var(--x)) * var(--k)); }
+.tip--r { left: calc(var(--x) * var(--k)); }
+.tip::after { content: ""; position: absolute; top: 50%; width: calc(var(--l) * var(--k)); height: 1px; background: var(--teal); }
+.tip--l::after { left: calc(100% + 8px); }
+.tip--r::after { right: calc(100% + 8px); }
+.tip--t, .tip--b { left: calc(var(--x) * var(--k)); transform: translate(-50%, -50%); }
+.tip--t::after, .tip--b::after { left: 50%; top: calc(100% + 7px); width: 1px; height: calc(var(--l) * var(--k)); }
+.tip--b::after { top: auto; bottom: calc(100% + 7px); }
+@media (min-width: 900px) {
+  .buys { height: calc(var(--tall) + 78vh); min-height: 1180px; }
+  .buys .day__sky img { top: 9%; height: 91%; }
+  .buys__in { position: sticky; top: 0; height: var(--tall); min-height: 640px; overflow: hidden; overflow: clip; }
+  .kit { position: absolute; right: 1.5vw; top: 50%; margin-top: calc(var(--top) * 0.36); translate: 0 -50%; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .buys .say--day { width: 40vw; } }
+@media (max-width: 599px) { .tip:nth-of-type(3) { display: none; } }
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .buys { height: auto; min-height: 0; } }
+@media (max-width: 899px) {
+  .buys { padding-bottom: 24px; overflow: hidden; overflow: clip; }
+  .buys .wrap { padding-block: calc(var(--band) + 70px) 0; }
+  .kit { --k: min(100vw / 1120, 0.62px); margin: 44px auto 0; width: calc(1100 * var(--k)); max-width: 100%; }
+  .kit__in { left: 50%; margin-left: calc(-550 * var(--k)); }
+}
+html:not(.js) .buys { height: auto; min-height: 0; }
+
+/* You meet engineers early. Your company gets a page too */
+.meet { padding-block: clamp(56px, 6vw, 104px) 0; }
+.meet__in { display: grid; gap: 48px clamp(40px, 6vw, 112px); align-items: center; }
+.meet__page { margin-top: var(--band); }
+.crew { display: grid; background: none; }
+.crew li { background: var(--deep); }
+.crew li { position: relative; display: grid; align-content: start; }
+.crew img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 66%, transparent 96%); mask-image: linear-gradient(#000 66%, transparent 96%); }
+.crew strong { padding: 0 20px; font-weight: 300; font-stretch: 125%; font-size: clamp(1.375rem, 1.75vw, 1.75rem); line-height: 1.2; }
+.crew span { padding: 6px 20px 22px; color: var(--soft); font-size: var(--t-small); line-height: 1.5; }
+@media (min-width: 480px) {
+  .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 34px; }
+  .crew li:nth-child(even) { margin-left: -13px; transform: translateY(34px); }
+  .crew li:nth-child(n + 3) { margin-top: -13px; }
+}
+@media (max-width: 479px) {
+  .crew li { grid-template-columns: 42% minmax(0, 1fr); align-items: center; }
+  .crew li + li { margin-top: -1px; }
+  .crew img { grid-row: 1 / 3; }
+  .crew strong { align-self: end; padding: 14px 12px 0 8px; }
+  .crew span { align-self: start; padding: 4px 12px 14px 8px; }
+  .crew li:nth-child(even) { margin-inline: 8px -8px; }
+  .crew li:nth-child(odd) { margin-inline: -8px 8px; }
+}
+@media (min-width: 900px) { .meet__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .meet__page { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+
+/* The questions and the last words share one tall picture, 2200 by 1600. It always stands on the footer: when a question
+   opens, more sky appears at the top */
+.finish { position: relative; overflow: hidden; overflow: clip; --high: max(clamp(1180px, 111vw, 1860px), 72.8vw); }
+.finish__pic { position: absolute; inset: auto 0 0; height: var(--high); }
+.finish__pic::after { content: ""; position: absolute; inset: auto 0 0; height: 5.4%; background: linear-gradient(rgb(11 22 21 / 0), var(--space) 92%); }
+.finish__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.finish__txt { position: relative; }
+.finish .faq { margin-top: clamp(24px, 2.6vw, 40px); }
+.finish__end h2 { max-width: 8.2em; font-size: clamp(2.25rem, 4.1vw, 4.375rem); line-height: 1.12; }
+.finish__end .actions { margin-top: clamp(24px, 2.4vw, 36px); }
+@media (min-width: 900px) {
+  .finish__txt { display: flex; flex-direction: column; justify-content: space-between; gap: var(--band); min-height: var(--high); padding-block: var(--band) calc(var(--high) * 0.186); }
+  .finish__txt > * { width: min(calc(100% - var(--high) * 0.352), 760px); }
+}
+@media (max-width: 899px) {
+  .finish { display: flex; flex-direction: column; padding-block: var(--band) 0; }
+  .finish__end { margin-top: var(--band); }
+  .finish__pic { position: relative; order: 2; height: min(162vw, 1100px); margin-top: 28px; }
+  .finish__pic img { object-position: 92% 100%; }
+}
 
 .letter { display: grid; gap: 1em; font-size: clamp(1.125rem, 1.4vw, 1.3125rem); line-height: 1.62; max-width: 33em; }
 .letter .sign { margin-top: 0.4em; font-weight: 600; font-size: 1.0625rem; line-height: 1.5; }

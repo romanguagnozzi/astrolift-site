@@ -27,9 +27,12 @@ Edit one file: `data/teams.js`. Instructions are at the top of it. The board, ca
 |---|---|
 | `css/site.css` | All styles. Colors and fonts are at the top |
 | `js/site.js` | Top bar, phone menu, loads the moving drawings |
-| `js/home.js` | Homepage: the rocket and its loose plates, the competitions, the climbing line, the airplane |
+| `js/home.js` | Homepage: the rocket and its loose plates, the airplane, the competitions |
+| `js/climb.js` | The line that climbs along three boxes, on the homepage and the sponsors page |
+| `js/sponsors.js` | Sponsors page: the list of needs (from `data/teams.js`) and the airplane that comes together |
 | `js/board.js`, `js/teams.js` | Launch board and its filters |
 | `media/launch` | The rendered pictures. The rocket on the homepage is a stack: `space`, `rocket`, `light`, `pieces`, `flame`, and `whole` (the same rocket with its hole closed). All of them were drawn on one 1440 wide sheet, so they line up at any size |
+| `media/sponsors` | Pictures for the sponsors page. The airplane is twelve `kit-` pictures, one per piece, drawn on one 1100 wide sheet, and `kit-whole`, the same airplane finished |
 | `js/join.js` | Waitlist form: shows the right questions, checks them and sends them |
 | `worker/index.js` | Runs on Cloudflare at `/api/join`. Checks a signup and passes it to the AstroLift Google Form, which fills the Google Sheet |
 | `js/sample.js` | Words for the four sample team pages |
@@ -49,6 +52,8 @@ The top bar and footer are repeated in every page, so a change to a menu link ha
 ## Look
 
 The homepage starts in space and comes down to the ground. The rocket at the top is missing plates and light gets out where they belong. Sponsors supply what is missing: scroll, or point at "Join the waitlist", and the plates fly home. At the foot of the page the same rocket stands finished on its pad.
+
+The sponsors page makes the same trip from the other side: a wing in moving air, what teams need, what a company can give, an airplane that comes together from the parts it paid for, and the finished rocket with a plate that reads "Your company".
 
 | Color | Where it goes |
 |---|---|

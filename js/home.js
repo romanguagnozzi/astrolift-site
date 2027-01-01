@@ -1,5 +1,5 @@
 /*
-  AstroLift homepage: the rocket, the competitions, the climbing line.
+  AstroLift homepage: the rocket, the airplane, the competitions. The climbing line is in js/climb.js.
 
   The rocket is a stack of pictures: the rocket with a hole in it, the light that gets out,
   the flame, twenty loose plates and a patch with the hole closed. Scrolling, or pointing at
@@ -30,12 +30,15 @@
 
   var pointer = [0, 0], eased = [0, 0], filled = 0, wanted = false, running = false, seen = true, last = 0, clock = 0, unit = 1;
 
-  function scrollFill() { return smooth((window.scrollY - 30) / (hero.offsetHeight * 0.30)); }
+  /* On a computer the rocket sits at the very top and soon leaves the screen, so the plates go home with the
+     first turn of the wheel. On a phone it comes after the words, and there is more time */
+  var wide = window.matchMedia('(min-width: 1024px)');
+  function scrollFill() { return wide.matches ? smooth(window.scrollY / (hero.offsetHeight * 0.09)) : smooth((window.scrollY - 30) / (hero.offsetHeight * 0.30)); }
   function px(v) { return (v * unit).toFixed(2) + 'px'; }
 
   function draw(dt) {
     var goal = Math.max(wanted ? 1 : 0, scrollFill());
-    filled += (goal - filled) * (1 - Math.exp(-dt * 3.4));
+    filled += (goal - filled) * (1 - Math.exp(-dt * (wanted || !wide.matches ? 3.4 : 6.4)));
     if (Math.abs(goal - filled) < 0.0008) filled = goal;
     eased[0] += (pointer[0] - eased[0]) * (1 - Math.exp(-dt * 4));
     eased[1] += (pointer[1] - eased[1]) * (1 - Math.exp(-dt * 4));
@@ -111,45 +114,21 @@
   });
 
   /* ------------------------------------------------------------------ */
-  /* Scroll: the climbing line, the airplane                             */
+  /* The airplane: comes in from the lower left along its own nose, and is */
+  /* level with the words when they are in the middle of the screen        */
   /* ------------------------------------------------------------------ */
 
-  var climb = document.querySelector('.climb'), steps = [].slice.call(climb.querySelectorAll('li')), stairs = climb.querySelector('svg');
-  var track = stairs.querySelector('.track'), drawn = stairs.querySelector('.drawn'), tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), long = 0;
   var day = document.querySelector('.day'), plane = day.querySelector('.day__plane'), queued = false;
-  tip.setAttribute('r', '3.5');
-  stairs.appendChild(tip);
-
-  /* The line comes in from the left edge of the page, climbs the three boxes and leaves on the right */
-  function stair() {
-    var c = climb.getBoundingClientRect(), b = steps.map(function (li) { return li.getBoundingClientRect(); }), d = 'M' + (-c.left);
-    b.forEach(function (r, i) { d += (i ? 'H' + (r.left - c.left + 0.5) + 'V' : ' ') + (r.top - c.top + 0.5); });
-    d += 'H' + (window.innerWidth - c.left);
-    track.setAttribute('d', d);
-    drawn.setAttribute('d', d);
-    long = drawn.getTotalLength();
-  }
-
-  function measure() {
+  function fly() {
     queued = false;
-    var view = window.innerHeight, r = climb.getBoundingClientRect(), d = day.getBoundingClientRect(), wide = window.innerWidth >= 900;
-    if (wide) {
-      var t = calm.matches ? 1 : clamp((view * 0.80 - r.top) / (r.height + view * 0.06)), at = drawn.getPointAtLength(long * t);
-      drawn.style.strokeDasharray = (long * t).toFixed(1) + ' ' + (long + 10).toFixed(1);
-      tip.setAttribute('cx', at.x);
-      tip.setAttribute('cy', at.y);
-      tip.style.opacity = t > 0 && t < 1 ? 1 : 0;
-    }
-    /* comes in from the lower left along its own nose, and is level with the words when they are */
+    var view = window.innerHeight, d = day.getBoundingClientRect();
     var p = calm.matches || d.bottom < 0 || d.top > view ? 0 : (d.top + d.height / 2 - view / 2) / (view + d.height) * 2;
     plane.style.transform = 'translate(' + (p * -16).toFixed(2) + '%,' + (p * 5).toFixed(2) + '%)';
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(measure); } }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(fly); } }
   window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', function () { stair(); queue(); });
-  window.addEventListener('load', function () { stair(); queue(); });
-  stair();
-  measure();
+  window.addEventListener('resize', queue);
+  fly();
 
   /* ------------------------------------------------------------------ */
   /* Competitions: the wire drawings turn, and get their skins when you   */

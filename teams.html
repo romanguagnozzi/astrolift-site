@@ -57,13 +57,13 @@
         </div>
         <div role="group" aria-labelledby="l-comp"><span class="tools__label" id="l-comp">Competition</span><div class="choices"><button type="button" data-competition="" aria-pressed="true">All</button><button type="button" data-competition="dbf" aria-pressed="false">DBF</button><button type="button" data-competition="sae-aero" aria-pressed="false">SAE Aero</button><button type="button" data-competition="rocketry" aria-pressed="false">Rocketry</button><button type="button" data-competition="cubesat" aria-pressed="false">CubeSat</button></div></div>
         <div role="group" aria-labelledby="l-need"><span class="tools__label" id="l-need">What they need</span><div class="choices"><button type="button" data-need="funding" aria-pressed="false">Funding</button><button type="button" data-need="materials" aria-pressed="false">Materials</button><button type="button" data-need="parts" aria-pressed="false">Parts</button><button type="button" data-need="travel" aria-pressed="false">Travel</button></div></div>
-        <div class="tools__view" role="group" aria-labelledby="l-view"><span class="tools__label" id="l-view">View</span><div class="choices"><button type="button" data-view="board" aria-pressed="false">Board</button><button type="button" data-view="cards" aria-pressed="false">Cards</button></div></div>
+        <div class="tools__view" role="group" aria-labelledby="l-view"><span class="tools__label" id="l-view">View</span><div class="choices"><button type="button" data-view="cards" aria-pressed="true">Cards</button><button type="button" data-view="board" aria-pressed="false">Board</button></div></div>
       </form>
     </div></div>
     <div class="found"><div class="wrap">
       <div class="tools__end"><p id="count" role="status">&nbsp;</p><button type="button" id="clear" class="js-clear" hidden>Clear filters</button></div>
       <div class="results">
-        <div class="board" role="table" aria-label="Teams on AstroLift">
+        <div class="board" role="table" aria-label="Teams on AstroLift" hidden>
           <div role="rowgroup"><div class="board__head" role="row"><span role="columnheader">Competition</span><span role="columnheader">Team</span><span role="columnheader">School</span><span role="columnheader">Needs</span><span role="columnheader">Status</span></div></div>
           <div class="board__rows" role="rowgroup">
             <div class="row" role="row" aria-hidden="true"><div class="cell cell--comp" role="cell"></div><div class="cell cell--team" role="cell"></div><div class="cell cell--school" role="cell"></div><div class="cell cell--needs" role="cell"></div><div class="cell cell--status" role="cell"></div></div>
@@ -80,7 +80,7 @@
             <div class="row" role="row" aria-hidden="true"><div class="cell cell--comp" role="cell"></div><div class="cell cell--team" role="cell"></div><div class="cell cell--school" role="cell"></div><div class="cell cell--needs" role="cell"></div><div class="cell cell--status" role="cell"></div></div>
           </div>
         </div>
-        <ul class="cards" hidden></ul>
+        <ul class="cards"></ul>
         <div class="none js-none box" hidden><p class="none__title">No teams match that yet.</p><p class="soft">Try a shorter search, or clear the filters to see everything.</p><button type="button" class="btn js-clear">Clear filters</button></div>
         <noscript><p class="lead">The launch board needs JavaScript. You can still <a href="team-sample.html">see a sample team page</a> or <a href="join.html?as=team">join the waitlist</a>.</p></noscript>
       </div>

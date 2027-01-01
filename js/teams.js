@@ -1,4 +1,4 @@
-/* AstroLift teams page: search, filters, board and cards. All choices live in the address. */
+/* AstroLift teams page: search, filters, cards and board. It opens on the cards. All choices live in the address. */
 (function () {
   'use strict';
 
@@ -6,7 +6,6 @@
   var WAITLIST = document.documentElement.getAttribute('data-waitlist');
   var page = document.querySelector('.teams'), boardEl = page.querySelector('.board'), cards = page.querySelector('.cards');
   var search = document.getElementById('search'), count = document.getElementById('count'), clear = document.getElementById('clear'), none = page.querySelectorAll('.js-none');
-  var small = window.matchMedia('(max-width: 767px)');
   var board = new window.AstroBoard(boardEl), slots = board.rows.length;
   var state = read();
 
@@ -16,10 +15,9 @@
       competition: IDS.indexOf(c) >= 0 ? c : '',
       need: (q.get('need') || '').split(',').filter(function (n) { return NEEDS.indexOf(n) >= 0; }),
       q: (q.get('q') || '').slice(0, 60),
-      view: v === 'board' || v === 'cards' ? v : ''
+      view: v === 'board' ? v : 'cards'
     };
   }
-  function view() { return state.view || (small.matches ? 'cards' : 'board'); }
 
   /* push: a new step for the back button. Typing only updates the current one */
   function save(push) {
@@ -27,7 +25,7 @@
     if (state.competition) q.set('competition', state.competition);
     if (state.need.length) q.set('need', state.need.join(','));
     if (state.q) q.set('q', state.q);
-    if (state.view) q.set('view', state.view);
+    if (state.view === 'board') q.set('view', 'board');      // cards come first, so only the board is worth noting
     var s = q.toString().replace(/%2C/g, ','), url = location.pathname + (s ? '?' + s : '');
     try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch (e) { /* opened straight from a folder */ }
   }
@@ -60,7 +58,7 @@
     body.appendChild(el('h2', 'card__name', t ? t.team : 'Your team here'));
     body.appendChild(el('p', '', t ? t.school : 'Your university'));
     var list = el('ul');
-    (t ? t.needs.slice(0, 3) : [{ item: 'What you need', type: 'first' }, { item: 'What you need', type: 'second' }, { item: 'What you need', type: 'third' }]).forEach(function (n) {
+    (t ? t.needs.slice(0, 3) : [{ item: 'What you need', type: 'materials' }, { item: 'What you need', type: 'parts' }, { item: 'What you need', type: 'travel' }]).forEach(function (n) {
       var li = el('li', '', n.item);
       li.appendChild(el('span', '', n.type));
       list.appendChild(li);
@@ -87,7 +85,7 @@
     found.forEach(function (t) { cards.appendChild(card(t, t.competition)); });
     if (!filtered) for (i = 0; i < (pool.length === 1 ? 3 : 4); i++) cards.appendChild(card(null, pool[i % pool.length]));
 
-    var isBoard = view() === 'board';
+    var isBoard = state.view === 'board';
     boardEl.hidden = !isBoard;
     cards.hidden = isBoard;
     if (isBoard) board.show(rows, instantly);
@@ -101,7 +99,7 @@
 
     page.querySelectorAll('[data-competition]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.competition === state.competition)); });
     page.querySelectorAll('[data-need]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.need.indexOf(b.dataset.need) >= 0)); });
-    page.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === view())); });
+    page.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === state.view)); });
     if (search.value !== state.q) search.value = state.q;
     clear.hidden = !(state.competition || filtered);
   }
@@ -128,7 +126,6 @@
   });
   page.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); });
   window.addEventListener('popstate', function () { state = read(); draw(); });
-  small.addEventListener('change', function () { if (!state.view) draw(true); });
 
   draw();
 })();
