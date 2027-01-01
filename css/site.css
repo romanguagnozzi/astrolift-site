@@ -415,12 +415,15 @@ h2 + p { margin-top: 20px; }
 .join__pic::after { content: ""; position: absolute; inset: auto 0 0; height: 9%; background: linear-gradient(rgb(11 22 21 / 0), var(--space) 92%); }
 .join__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
 .join__in { position: relative; }
-@media (min-width: 900px) {
-  .join { min-height: clamp(640px, 66vw, 1240px); }
-  .join__in { padding-top: clamp(40px, 6vw, 110px); }
+/* The words stand right above the mountains. Their tops are 29% up the picture, whatever size it is shown at */
+@media (min-width: 700px) {
+  .join { --high: clamp(640px, 66vw, 1720px); height: var(--high); }
+  .join__in { position: absolute; inset: auto 0 calc(max(100vw / 1.5, var(--high)) * 0.31); }
   .join h2 { max-width: 8.6em; font-size: clamp(2.25rem, 4.1vw, 4.375rem); line-height: 1.12; }
+  .join .actions { max-width: max(48vw, 340px); margin-top: clamp(24px, 2.4vw, 36px); }
 }
-@media (max-width: 899px) {
+/* A phone has no room beside the rocket, so the words stay above it */
+@media (max-width: 699px) {
   .join { display: flex; flex-direction: column; }
   .join__pic { position: relative; order: 2; height: min(150vw, 860px); margin-top: 24px; }
   .join__pic img { object-position: 77% 100%; }
